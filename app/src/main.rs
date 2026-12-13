@@ -16600,6 +16600,19 @@ impl App {
                 }
             }
         }
+
+        // Auch bei lange laufender App einmal taeglich pruefen.
+        if self.shot_path.is_none()
+            && self.ws.settings.update_check
+            && !self.update_busy
+            && !self.update_download_busy
+            && now_secs().saturating_sub(self.ws.settings.update_last_check)
+                >= UPDATE_CHECK_INTERVAL
+        {
+            self.update_busy = true;
+            self.update_status = "Suche bei GitHub ...".to_string();
+            start_update_check();
+        }
     }
 
     fn updates_page(&mut self, ui: &mut egui::Ui) {
