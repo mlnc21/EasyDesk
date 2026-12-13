@@ -1,6 +1,6 @@
 # EasyDesk
 
-**Version 0.40** · Windows-Desktop-Organizer mit echten Desktop-Boxen · Rust + eframe/egui · werbefrei, ohne Cloud, ohne Konto.
+**Version 0.41** · Windows-Desktop-Organizer mit echten Desktop-Boxen · Rust + eframe/egui · werbefrei, ohne Cloud, ohne Konto.
 
 EasyDesk ordnet Desktop-Symbole in frei platzierbare, halbtransparente Boxen. Die Boxen liegen über dem Windows-Desktop, aber unter normalen Fenstern. Symbole lassen sich per Drag-and-drop zwischen Boxen und dem Desktop verschieben; Sortieren, Einklappen, Scrollen und überlappungsfreies Anordnen sind integriert.
 
@@ -36,6 +36,8 @@ EasyDesk ordnet Desktop-Symbole in frei platzierbare, halbtransparente Boxen. Di
 - **Lokale Dokumentensuche:** Eigene Seite „Dokumente“ durchsucht Dokumente, Desktop und Downloads nach Namen, Pfad und Dateiinhalt; eigene Ordner (z. B. OneDrive) lassen sich bewusst eintragen. Inhalte werden aus Textdateien, DOCX/XLSX/PPTX (XML) und PDF-Textlayern gelesen; Treffer lassen sich öffnen oder im Explorer zeigen. Suchordner und Dateitypen sind einstellbar, die Suche läuft im Hintergrund mit Zeitlimit.
 - **KI-Suche:** Ein lokales Modell übersetzt eine natürliche Anfrage wie „Unterlagen zur Steuer 2025“ in Suchbegriffe, Dateitypen und die Entscheidung „Inhalt durchsuchen“. Die KI erhält **nur die Suchanfrage**, niemals Dateinamen, Pfade oder Inhalte; Cloud-Tags bleiben gesperrt. Ohne KI funktioniert die normale Suche weiter.
 - **Festplatten-Duplikate:** Auf „Aufraeumen“ durchsucht ein Hintergrundscan ausgewaehlte Laufwerke nach gleichen Dateien (Mindestgroesse; Windows-, Programm-, AppData- und Systemordner sowie Systemdateien sind **immer** ausgeschlossen, Cache-/Build-Ordner optional). Gruppen lassen sich pruefen, die zu behaltende Datei waehlen und die uebrigen entweder in einen strukturierten Sammelordner (`Datum/Kategorie/Gruppe` mit `quellen.txt`) verschieben oder nach Bestaetigung in den Papierkorb legen. **Vor jedem Verschieben/Loeschen wird eine Sicherung unter `<Ziel>\Sicherung\<Datum>` angelegt und im Manifest protokolliert; ohne erfolgreiche Sicherung wird keine Datei angefasst.** Ueber „Ursprung wiederherstellen“ lassen sich die Dateien an ihre Originalpfade zurueckholen. Vor jeder Aktion wird byteweise verglichen; Systempfade und Cloud-Platzhalter bleiben unangetastet.
+- **Ordner in Boxen:** Echte Ordner lassen sich in einer Box anlegen („Neuer Ordner“) oder per Drag-and-drop hineinziehen. Dateien und Ordner aus derselben oder einer anderen Box können auf einen Ordner gezogen werden; sie werden physisch in den Ordner verschoben, verschwinden aus der Quellbox und der Zielordner bleibt stehen. Namen werden nicht überschrieben, Selbst-/Unterordner-Drops sind gesperrt.
+- **Stabile Boxgroessen:** Manuelles Verkleinern/Vergroessern bleibt erhalten; die App aktiviert dafür automatisch „Manuelle Boxhoehe beibehalten“, statt die Hoehe wieder auf die automatische Inhaltshoehe zu setzen.
 - **Updates:** Die Seite „Update“ prüft die neueste GitHub-Version (`mlnc21/EasyDesk`) höchstens einmal täglich im Hintergrund. Downloads sind auf GitHub-Release-URLs begrenzt, werden per SHA256 geprüft und erst nach Bestätigung durch einen separaten Updater ersetzt; bei Fehlern bleibt die bisherige Version erhalten. Es gibt keine Telemetrie.
 - **Beenden und Start:** Beim echten Beenden (Seitenleiste oder Tray) wandern alle Symbole aus den Boxen zurück auf den Desktop. Beim nächsten Start schiebt EasyDesk dieselben Einträge wieder in ihre Boxen; die Zuordnung bleibt erhalten. Das Schließen mit **X** blendet nur aus.
 - **Einheitlicher Name:** Anwendung, Fenster, Tray, Autostart, EXE und Datenordner heißen **EasyDesk**. Ein vorhandener alter Datenordner `%APPDATA%\iEasyDesk` wird beim ersten Start automatisch nach `%APPDATA%\EasyDesk` umbenannt, inklusive aller gespeicherten Box-Pfade.
@@ -56,7 +58,7 @@ EasyDesk ordnet Desktop-Symbole in frei platzierbare, halbtransparente Boxen. Di
 Lade `EasyDesk.exe` und `EasyDesk.exe.sha256` aus dem neuesten
 [GitHub-Release](https://github.com/mlnc21/EasyDesk/releases/latest) und
 prüfe die Prüfsumme vor dem Start. In der Seitenleiste muss die Version
-**0.40** stehen.
+**0.41** stehen.
 
 > **Nur eine Instanz:** Läuft bereits eine ältere EasyDesk-Instanz, zeigt die neue EXE einen Hinweis und beendet sich. Alte Instanz im Tray-Menü oder Task-Manager beenden, dann die neue EXE erneut starten.
 
@@ -175,6 +177,7 @@ Details: [Release-Workflow](.github/workflows/release.yml), [Quellcode](app/src/
 
 | Version | Schwerpunkt |
 |---|---|
+| 0.41 | Ordner in Boxen: „Neuer Ordner“, Dateien/Ordner aus jeder Box per Drag-and-drop in einen Ordner verschieben (physisch, rekursionsgeschützt, ohne Überschreiben); manuelle Boxgrößen bleiben nach dem Resize erhalten (kein Zurückspringen); 22 Tests |
 | 0.40 | GitHub-Updateprüfung (`mlnc21/EasyDesk`): täglicher Hintergrundcheck, Release-Notes, SHA256-geprüfter Download und Neustart-Updater; Release-Workflow für Windows-EXE + Prüfsumme bei jedem Push auf `main`; Sicherheitsfilter und Pflichtsicherung vor Duplikat-Aktionen |
 | 0.39 | Neue Seite „Dokumente“: lokale Suche in Dokumenten/Desktop/Downloads (eigene Ordner optional) nach Name, Pfad und Inhalt (Text, DOCX/XLSX/PPTX, PDF-Textlayer); KI-Suche uebersetzt nur die Anfrage in Suchparameter; OCRia-nano-1/LiteParse als optionale Scan-OCR vorgemerkt; responsive Seitenleiste (Icon-Modus unter 780 pt, scrollbare Navigation mit sichtbarer Scrollbar unter 560 pt Hoehe, feststehender Fussbereich, Suchfeld bricht um); Festplatten-Duplikatsuche ueber alle Laufwerke mit Hintergrundscan, Behalten-Auswahl und strukturiertem Sammelordner/Papierkorb (Systempfade/Cloud-Platzhalter geschuetzt) |
 | 0.38 | Doppelklick-Trennung: Nur die Titelzeile loest die eingestellte Aktion aus; der Einklapp-Chevron klappt separat ein/aus, ohne Umbenennen-Dialog |

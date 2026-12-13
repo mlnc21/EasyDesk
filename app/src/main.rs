@@ -1584,6 +1584,17 @@ mod desk {
     static SIZES: Mutex<Vec<(u64, i32, i32)>> = Mutex::new(Vec::new());
     /// Abgelegte Dateien aus dem Explorer: (Zone, Pfade).
     static DROPS: Mutex<Vec<(u64, Vec<String>)>> = Mutex::new(Vec::new());
+    /// Ein einzelnes Symbol wurde auf einen Ordner in einer Box gezogen.
+    #[derive(Clone)]
+    pub struct FolderDrop {
+        /// `None` = freies Desktop-Symbol, sonst Quellbox.
+        pub from_zone: Option<u64>,
+        pub path: String,
+        pub target_folder: String,
+    }
+    static FOLDER_DROPS: Mutex<Vec<FolderDrop>> = Mutex::new(Vec::new());
+    /// Mehrfachauswahl wurde auf einen Ordner gezogen; das Ziel ist der Ordnerpfad.
+    static MULTI_FOLDER_DROPS: Mutex<Vec<String>> = Mutex::new(Vec::new());
     static CLASS: std::sync::OnceLock<Vec<u16>> = std::sync::OnceLock::new();
     static REGISTERED: AtomicBool = AtomicBool::new(false);
     /// Globale Koerper-Transparenz in Prozent (aus den Einstellungen).
@@ -2394,6 +2405,20 @@ mod desk {
         }
     }
 
+    pub fn take_folder_drops() -> Vec<FolderDrop> {
+        match FOLDER_DROPS.lock() {
+            Ok(mut g) => std::mem::take(&mut *g),
+            Err(_) => Vec::new(),
+        }
+    }
+
+    pub fn take_multi_folder_drops() -> Vec<String> {
+        match MULTI_FOLDER_DROPS.lock() {
+            Ok(mut g) => std::mem::take(&mut *g),
+            Err(_) => Vec::new(),
+        }
+    }
+
     fn is_dragging() -> bool {
         MOVE.lock().map(|m| m.is_some()).unwrap_or(false) || RESIZING.load(Ordering::Relaxed)
     }
@@ -2809,7 +2834,7 @@ mod desk {
             }
 
             if meta.items.is_empty() {
-                let hint = "Ziehen Sie Datei- oder Ordnersymbole, um sie in die Box einzufügen.";
+                let hint = "Datei- oder Ordnersymbole hierher ziehen. Zum Einsortieren auf einen Ordner ziehen.";
                 let t: Vec<u16> = hint.encode_utf16().collect();
                 let mut tr = WRect {
                     l: 24,
@@ -5366,11 +5391,62 @@ mod desk {
         layer_item_index(b, x, y).unwrap_or(b.items.len())
     }
 
+    fn layer_folder_path_at(zone: u64, idx: usize) -> Option<String> {
+        let g = LAYER_BOXES.lock().ok()?;
+        let b = g.iter().find(|b| b.zone == zone)?;
+        let it = b.items.get(idx)?;
+        if std::path::Path::new(&it.path).is_dir() {
+            Some(it.path.clone())
+        } else {
+            None
+        }
+    }
+
     /// Reiht die Drop-Aktion fuer ein gezogenes Symbol ein. Wird sowohl beim
     /// normalen WM_LBUTTONUP als auch beim Timer-Fallback benutzt, wenn das
     /// Loslassen ueber dem transparenten Desktop verloren geht.
     fn queue_icon_drop(from: Option<u64>, index: usize, multi: bool) {
         let (drop_box, drop_slot) = layer_drop_target();
+        // Auf einen Ordner in einer Box fallen: Inhalt dorthin verschieben,
+        // statt die Kachelposition zu tauschen.
+        if let Some(tz) = drop_box {
+            if let Some(folder) = layer_folder_path_at(tz, drop_slot) {
+                if multi {
+                    if let Ok(mut q) = MULTI_FOLDER_DROPS.lock() {
+                        q.push(folder);
+                    }
+                } else {
+                    let source_path = match from {
+                        Some(fz) => LAYER_BOXES
+                            .lock()
+                            .ok()
+                            .and_then(|g| {
+                                g.iter()
+                                    .find(|b| b.zone == fz)
+                                    .and_then(|b| b.items.get(index))
+                                    .map(|it| it.path.clone())
+                            }),
+                        None => LAYER_ITEMS
+                            .lock()
+                            .ok()
+                            .and_then(|g| g.get(index).map(|it| it.path.clone())),
+                    };
+                    if let Some(path) = source_path {
+                        if path != folder {
+                            if let Ok(mut q) = FOLDER_DROPS.lock() {
+                                q.push(FolderDrop {
+                                    from_zone: from,
+                                    path,
+                                    target_folder: folder,
+                                });
+                            }
+                        }
+                    }
+                }
+                crate::wake_ui();
+                return;
+            }
+        }
         if multi {
             match drop_box {
                 Some(tz) => {
@@ -12087,6 +12163,97 @@ fn shell_refresh_dir(dir: &std::path::Path) {
 #[cfg(not(target_os = "windows"))]
 fn shell_refresh_dir(_dir: &std::path::Path) {}
 
+/// Schutz fuer manuelle Ordner-Drops: Windows-, Programm- und Systemordner
+/// werden nicht als Quelle oder Ziel angenommen. AppData (Box-Ablage) bleibt
+/// erlaubt, weil die Boxen dort liegen.
+fn folder_move_is_system(path: &Path) -> bool {
+    let s = path.to_string_lossy().to_ascii_lowercase().replace('/', "\\");
+    let probe = format!("{s}\\_check_");
+    [
+        "\\windows\\",
+        "\\program files\\",
+        "\\program files (x86)\\",
+        "\\programdata\\",
+        "\\recovery\\",
+        "\\boot\\",
+        "\\efi\\",
+        "\\system volume information\\",
+        "\\$recycle.bin\\",
+        "\\windowsapps\\",
+        "\\winsxs\\",
+    ]
+    .iter()
+    .any(|part| probe.contains(part))
+}
+
+/// Verschiebt eine Datei oder einen Ordner in einen anderen Ordner.
+/// Vorhandene Namen werden nicht ueberschrieben, sondern durchnummeriert.
+fn move_path_into_folder(src: &Path, folder: &Path) -> Result<PathBuf, String> {
+    if !src.exists() {
+        return Err("Quelle fehlt".to_string());
+    }
+    if !folder.is_dir() {
+        return Err("Ziel ist kein Ordner".to_string());
+    }
+    let src_abs = src
+        .canonicalize()
+        .map_err(|e| format!("Quelle nicht lesbar: {e}"))?;
+    let folder_abs = folder
+        .canonicalize()
+        .map_err(|e| format!("Zielordner nicht lesbar: {e}"))?;
+    if folder_move_is_system(&src_abs) || folder_move_is_system(&folder_abs) {
+        return Err("Windows-, Programm- und Systemordner sind geschuetzt".to_string());
+    }
+    if src_abs == folder_abs {
+        return Err("Quelle und Ziel sind identisch".to_string());
+    }
+    if src_abs.is_dir() && folder_abs.starts_with(&src_abs) {
+        return Err("Ein Ordner kann nicht in sich selbst verschoben werden".to_string());
+    }
+    if src
+        .parent()
+        .and_then(|p| p.canonicalize().ok())
+        .map(|p| p == folder_abs)
+        .unwrap_or(false)
+    {
+        return Err("Liegt bereits in diesem Ordner".to_string());
+    }
+    let name = src
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .ok_or_else(|| "Name fehlt".to_string())?;
+    let dest = if src_abs.is_dir() {
+        unique_dir(folder, &name)
+    } else {
+        unique_file(folder, &name)
+    };
+    let result = if src_abs.is_dir() {
+        std::fs::rename(&src_abs, &dest).or_else(|_| {
+            copy_dir_all(&src_abs, &dest)?;
+            std::fs::remove_dir_all(&src_abs)
+        })
+    } else {
+        std::fs::rename(&src_abs, &dest).or_else(|_| {
+            std::fs::copy(&src_abs, &dest)?;
+            std::fs::remove_file(&src_abs)
+        })
+    };
+    if let Err(e) = result {
+        if dest.is_dir() {
+            let _ = std::fs::remove_dir_all(&dest);
+        } else {
+            let _ = std::fs::remove_file(&dest);
+        }
+        return Err(format!("Verschieben fehlgeschlagen: {e}"));
+    }
+    record_move(&src.to_string_lossy(), &dest.to_string_lossy());
+    if let Some(parent) = src.parent() {
+        shell_refresh_dir(parent);
+    }
+    shell_refresh_dir(folder);
+    Ok(dest)
+}
+
 fn move_shortcut_into_box(path: &str) -> String {
     let p = std::path::Path::new(path);
     if !p.exists() || !is_on_desktop(p) {
@@ -12417,6 +12584,10 @@ struct App {
     pass_err: String,
     add_for: Option<u64>,
     add_path: String,
+    /// Ordner in einer Box anlegen.
+    new_folder_for: Option<u64>,
+    new_folder_name: String,
+    new_folder_focus: bool,
     rename_for: Option<u64>,
     /// Fokus sofort ins Umbenennen-Feld setzen (nach Doppelklick).
     rename_focus: bool,
@@ -13050,6 +13221,9 @@ impl App {
             pass_err: String::new(),
             add_for: None,
             add_path: String::new(),
+            new_folder_for: None,
+            new_folder_name: String::new(),
+            new_folder_focus: false,
             rename_for: None,
             rename_focus: false,
             rename_text: String::new(),
@@ -13309,6 +13483,7 @@ impl App {
                 changed = true;
             }
         }
+        let mut size_applied = false;
         for (id, w, h) in sizes {
             let Some(z) = self.ws.zones.iter().find(|z| z.id == id) else {
                 continue;
@@ -13324,6 +13499,7 @@ impl App {
                     z.w = nw;
                     z.h = nh;
                     changed = true;
+                    size_applied = true;
                 }
             } else {
                 for z in self.ws.zones.iter_mut() {
@@ -13333,11 +13509,105 @@ impl App {
                     }
                 }
                 changed = true;
+                size_applied = true;
             }
+        }
+        // Eine manuelle Groessenaenderung muss dauerhaft bleiben. Vorher
+        // wurde die Hoehe bei deaktiviertem `keep_box_size` sofort wieder
+        // auf die automatische Inhaltshoehe gesetzt (Box sprang zurueck).
+        if size_applied && !self.ws.settings.keep_box_size {
+            self.ws.settings.keep_box_size = true;
+            self.status = "Manuelle Boxgroesse wird beibehalten".to_string();
+            changed = true;
         }
         let clamped = self.clamp_zones(ppp);
         if changed || clamped {
             self.persist();
+        }
+    }
+
+    fn forget_zone_item_path(&mut self, zone: u64, path: &str) {
+        if let Some(z) = self.ws.zones.iter_mut().find(|z| z.id == zone) {
+            z.items.retain(|it| !it.path.eq_ignore_ascii_case(path));
+        }
+    }
+
+    fn forget_desktop_item_path(&mut self, path: &str) {
+        self.desk_icons
+            .retain(|it| !it.path.eq_ignore_ascii_case(path));
+    }
+
+    /// Zieht Symbole auf einen Ordner in einer Box und verschiebt sie
+    /// physisch in diesen Ordner. Die gezogenen Eintraege verschwinden aus
+    /// ihrer bisherigen Box bzw. vom Desktop; der Zielordner bleibt stehen.
+    fn apply_folder_drops(&mut self) {
+        let drops = desk::take_folder_drops();
+        let multi_targets = desk::take_multi_folder_drops();
+        if drops.is_empty() && multi_targets.is_empty() {
+            return;
+        }
+        self.checkpoint();
+        let mut moved = 0usize;
+        let mut errors = 0usize;
+        let mut last_error = String::new();
+        for drop in drops {
+            let target = Path::new(&drop.target_folder);
+            match move_path_into_folder(Path::new(&drop.path), target) {
+                Ok(_) => {
+                    match drop.from_zone {
+                        Some(z) => self.forget_zone_item_path(z, &drop.path),
+                        None => self.forget_desktop_item_path(&drop.path),
+                    }
+                    moved += 1;
+                }
+                Err(e) => {
+                    errors += 1;
+                    last_error = e;
+                }
+            }
+        }
+        for target in multi_targets {
+            let target_path = PathBuf::from(&target);
+            let selection = desk::take_selection();
+            let mut entries: Vec<(u64, String)> = Vec::new();
+            for (zone_id, index) in selection {
+                if let Some(z) = self.ws.zones.iter().find(|z| z.id == zone_id) {
+                    if let Some(it) = z.items.get(index) {
+                        entries.push((zone_id, it.path.clone()));
+                    }
+                }
+            }
+            for (zone_id, path) in entries {
+                if Path::new(&path) == target_path {
+                    continue;
+                }
+                match move_path_into_folder(Path::new(&path), &target_path) {
+                    Ok(_) => {
+                        self.forget_zone_item_path(zone_id, &path);
+                        moved += 1;
+                    }
+                    Err(e) => {
+                        errors += 1;
+                        last_error = e;
+                    }
+                }
+            }
+        }
+        if moved > 0 {
+            self.status = format!("{moved} Element(e) in Ordner verschoben");
+            self.persist();
+            self.refresh_desk_icons();
+            self.last_portal_refresh = None;
+        }
+        if errors > 0 {
+            self.status = format!(
+                "{moved} verschoben, {errors} Fehler{}",
+                if last_error.is_empty() {
+                    String::new()
+                } else {
+                    format!(": {last_error}")
+                }
+            );
         }
     }
 
@@ -14087,6 +14357,40 @@ impl App {
         // ueberlappungsfrei anordnen und dann erneut suchen.
         self.arrange_boxes();
         self.free_spot_scan(w, h)
+    }
+
+    fn create_zone_folder(&mut self, zone_id: u64, name: &str) {
+        let raw = name.trim();
+        if raw.is_empty() {
+            self.status = "Ordnername fehlt".to_string();
+            return;
+        }
+        let store = box_store_dir();
+        if let Err(e) = std::fs::create_dir_all(&store) {
+            self.status = format!("Box-Ablage nicht anlegbar: {e}");
+            return;
+        }
+        let safe = sanitize_component(raw);
+        let path = unique_dir(&store, &safe);
+        if let Err(e) = std::fs::create_dir_all(&path) {
+            self.status = format!("Ordner nicht anlegbar: {e}");
+            return;
+        }
+        let folder_name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or(safe);
+        self.checkpoint();
+        if let Some(z) = self.ws.zones.iter_mut().find(|z| z.id == zone_id) {
+            z.items.push(Item {
+                name: folder_name.clone(),
+                path: path.to_string_lossy().to_string(),
+                kind: ItemKind::Folder,
+            });
+            z.sort = SortKey::Manual;
+            self.status = format!("Ordner '{folder_name}' angelegt");
+            self.persist();
+        }
     }
 
     fn new_zone(&mut self) {
@@ -15373,6 +15677,40 @@ impl App {
                 self.rename_for = None;
                 self.rename_focus = false;
                 self.rename_text.clear();
+            }
+        }
+        if let Some(zid) = self.new_folder_for {
+            let mut open = true;
+            let mut submit = false;
+            egui::Window::new("Neuer Ordner")
+                .collapsible(false)
+                .resizable(false)
+                .open(&mut open)
+                .show(ctx, |ui| {
+                    ui.label("Name des neuen Ordners in dieser Box:");
+                    let r = ui.text_edit_singleline(&mut self.new_folder_name);
+                    if self.new_folder_focus {
+                        r.request_focus();
+                        self.new_folder_focus = false;
+                    }
+                    if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        submit = true;
+                    }
+                    if ui.button("Anlegen").clicked() {
+                        submit = true;
+                    }
+                });
+            if submit {
+                let name = self.new_folder_name.clone();
+                self.create_zone_folder(zid, &name);
+                self.new_folder_for = None;
+                self.new_folder_focus = false;
+                self.new_folder_name.clear();
+            }
+            if !open {
+                self.new_folder_for = None;
+                self.new_folder_focus = false;
+                self.new_folder_name.clear();
             }
         }
     }
@@ -17477,6 +17815,7 @@ impl App {
         let mut changed = false;
         let mut open_rename = false;
         let mut open_add = false;
+        let mut open_new_folder = false;
         let mut delete_zone = false;
         let mut toggle_private = false;
         let mut portal_apply = false;
@@ -17500,6 +17839,13 @@ impl App {
                 if ui.button("Eintraege...").clicked() {
                     open_add = true;
                 }
+                if ui
+                    .button("Neuer Ordner")
+                    .on_hover_text("Legt einen echten Ordner in dieser Box an")
+                    .clicked()
+                {
+                    open_new_folder = true;
+                }
                 if ui.button("Umbenennen").clicked() {
                     open_rename = true;
                 }
@@ -17507,6 +17853,14 @@ impl App {
                     delete_zone = true;
                 }
             });
+            ui.label(
+                egui::RichText::new(
+                    "Tipp: Eine Datei aus einer Box auf einen Ordner ziehen, \
+                     um sie in diesen Ordner zu verschieben.",
+                )
+                .size(9.5)
+                .color(TEXT_DIM),
+            );
 
             ui.add_space(10.0);
             if ui.available_width() < 720.0 {
@@ -17574,6 +17928,11 @@ impl App {
         if open_add {
             self.add_for = Some(self.ws.zones[idx].id);
             self.add_path.clear();
+        }
+        if open_new_folder {
+            self.new_folder_for = Some(self.ws.zones[idx].id);
+            self.new_folder_name = "Neuer Ordner".to_string();
+            self.new_folder_focus = true;
         }
         if delete_zone {
             let id = self.ws.zones[idx].id;
@@ -21351,6 +21710,7 @@ impl eframe::App for App {
             self.apply_desk_to_box();
             self.apply_eject();
             self.apply_multi_moves();
+            self.apply_folder_drops();
             if desk::take_remove_selected() {
                 self.remove_selected();
             }
@@ -21922,6 +22282,52 @@ mod drive_dup_tests {
             }
         }
         assert!(found, "Gruppenordner mit quellen.txt fehlt");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
+#[cfg(test)]
+mod folder_tests {
+    use super::*;
+
+    #[test]
+    fn folder_move_keeps_existing_files_and_blocks_recursion() {
+        let root = std::env::temp_dir().join(format!(
+            "easydesk-folder-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("ziel")).unwrap();
+        std::fs::write(root.join("a.txt"), b"a").unwrap();
+        let moved = move_path_into_folder(&root.join("a.txt"), &root.join("ziel")).unwrap();
+        assert_eq!(
+            moved.file_name().and_then(|n| n.to_str()),
+            Some("a.txt")
+        );
+        assert!(!root.join("a.txt").exists());
+        std::fs::write(root.join("a.txt"), b"b").unwrap();
+        let moved2 = move_path_into_folder(&root.join("a.txt"), &root.join("ziel")).unwrap();
+        assert_eq!(
+            moved2.file_name().and_then(|n| n.to_str()),
+            Some("a (2).txt")
+        );
+        let folder = root.join("unterordner");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("innen.txt"), b"x").unwrap();
+        std::fs::create_dir_all(root.join("ziel2")).unwrap();
+        let moved_dir =
+            move_path_into_folder(&folder, &root.join("ziel2")).unwrap();
+        assert!(moved_dir.join("innen.txt").exists());
+        assert!(!folder.exists());
+        assert!(move_path_into_folder(&root.join("ziel2"), &root.join("ziel2")).is_err());
+        #[cfg(target_os = "windows")]
+        assert!(
+            move_path_into_folder(
+                Path::new(r"C:\Windows"),
+                &root.join("ziel2")
+            )
+            .is_err()
+        );
         let _ = std::fs::remove_dir_all(&root);
     }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "easydesk"
-version = "0.40.0"
+version = "0.41.0"
 edition = "2021"
 description = "EasyDesk: ad-free desktop box organizer for Windows (Rust + eframe/egui)"
 
