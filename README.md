@@ -46,7 +46,7 @@ EasyDesk ordnet Desktop-Symbole in frei platzierbare, halbtransparente Boxen. Di
 - **Optionaler lokaler KI-Assistent**: eigene Seite „KI“ mit Ein/Aus, Profilen (Sparmodus/Balance/Qualitaet) und frei waehlbarem Modell-Tag. Standardmaessig aus, nur `127.0.0.1`/`localhost`, keine Cloud, keine Telemetrie. Sparmodus-Default: `qwen3.5:0.8b` (ca. 1,2 GB).
 - **Hotkeys**: `ALT+6` Fenster, `ALT+T` Boxen ein-/ausblenden, `ALT+F` Suche, `Strg+K` Befehlspalette.
 - **DPI-fähig**, getestet bei 250 % (3456×2160, Arbeitsbereich 3456×2040).
-- **Kein Konsolenfenster**, **keine Internet-/Cloud-Aufrufe**, **keine Werbung**; die optionale KI spricht nur mit lokalem Ollama auf `127.0.0.1`.
+- **Kein Konsolenfenster**, **keine Werbung**, **keine Cloud-Konten**; Netzwerk nur fuer die abschaltbare GitHub-Updatepruefung (nur Release-Metadaten/EXE) und die optionale lokale KI auf `127.0.0.1`. Keine Telemetrie.
 
 ---
 
