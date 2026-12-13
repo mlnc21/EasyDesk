@@ -1,0 +1,35 @@
+# Build- und Release-Artefakte
+/app/target/
+/dist/
+*.zip
+*.exe
+*.pdb
+*.log
+
+# Lokale, nicht oeffentliche Analyse- und Arbeitsdateien
+/AGENTS.md
+/MEMORY.md
+/REVIEW.md
+/INSTRUCTIONS.md
+/app/MECHANICS.md
+/app/mechanics.json
+/capture/
+/reference/
+/checks/
+/attachments/
+/inbox/
+/pinned/
+/investigation.cany
+/feed.json
+/transcript.json
+/craft.json
+/usage.json
+/build-activity.log
+
+# Geheimnisse / lokale Umgebung
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.crt

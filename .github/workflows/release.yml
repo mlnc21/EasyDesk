@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+        with:
+          toolchain: stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: app -> target
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $match = Select-String -Path app/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"'
+          if (-not $match) { throw "Version in app/Cargo.toml fehlt" }
+          $version = $match.Matches[0].Groups[1].Value
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Release $version"
+
+      - name: Tests
+        working-directory: app
+        shell: pwsh
+        run: cargo test --release
+
+      - name: Build
+        working-directory: app
+        shell: pwsh
+        run: cargo build --release
+
+      - name: Verify GUI subsystem
+        working-directory: app
+        shell: pwsh
+        run: |
+          $bytes = [System.IO.File]::ReadAllBytes("target/release/easydesk.exe")
+          $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+          $subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C)
+          if ($subsystem -ne 2) { throw "PE-Subsystem $subsystem statt 2" }
+
+      - name: Prepare assets
+        working-directory: app
+        shell: pwsh
+        run: |
+          Copy-Item "target/release/easydesk.exe" "../EasyDesk.exe" -Force
+          $hash = (Get-FileHash "../EasyDesk.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  EasyDesk.exe" | Set-Content -Encoding ascii "../EasyDesk.exe.sha256"
+
+      - name: Create or update GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          $version = "${{ steps.version.outputs.version }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag EasyDesk.exe EasyDesk.exe.sha256 --clobber
+          } else {
+            gh release create $tag EasyDesk.exe EasyDesk.exe.sha256 `
+              --title "EasyDesk $version" --generate-notes --latest
+          }
