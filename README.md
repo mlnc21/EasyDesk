@@ -70,6 +70,12 @@ Ergebnis: `app\target\release\easydesk.exe` (als `EasyDesk.exe` kopierbar).
 
 Voraussetzungen: Windows 10/11, Rust-Toolchain (stable, MSVC), keine weiteren Dienste.
 
+Jeder Push auf `main` startet den Workflow und erzeugt/aktualisiert das Release
+`v<Version aus app/Cargo.toml>`. Fuer ein neues Release muss die Version dort
+erhoeht werden; sonst werden nur die Assets des bestehenden Releases ersetzt.
+Das Release ist nicht code-signiert; die veroeffentlichte SHA256 bindet die EXE
+an das GitHub-Release.
+
 ---
 
 ## 3. Bedienung

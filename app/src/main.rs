@@ -16727,7 +16727,7 @@ impl App {
                     if self.update_ready.is_none() {
                         if ui
                             .add_enabled(
-                                !self.update_download_busy,
+                                !self.update_download_busy && !self.update_busy,
                                 egui::Button::new("Update herunterladen"),
                             )
                             .clicked()
