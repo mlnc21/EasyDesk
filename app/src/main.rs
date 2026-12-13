@@ -15214,7 +15214,10 @@ impl App {
                 .resizable(false)
                 .show(ctx, |ui| {
                     ui.heading("EasyDesk");
-                    ui.label("Version 0.40 \u{2013} eigener Neubau");
+                    ui.label(format!(
+                        "Version {} \u{2013} eigener Neubau",
+                        env!("CARGO_PKG_VERSION")
+                    ));
                     ui.label("Sammlungen von Symbolen auf dem Hintergrund,");
                     ui.label("ohne Werbung, ohne Konto, ohne Netzverbindung.");
                     ui.separator();
@@ -15486,9 +15489,9 @@ impl App {
                                     }
                                     ui.label(
                                         egui::RichText::new(if compact {
-                                            "0.40"
+                                            env!("CARGO_PKG_VERSION")
                                         } else {
-                                            "EasyDesk 0.40"
+                                            concat!("EasyDesk ", env!("CARGO_PKG_VERSION"))
                                         })
                                         .size(9.5)
                                         .color(TEXT_DIM),
