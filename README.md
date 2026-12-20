@@ -4,6 +4,14 @@
 
 EasyDesk ordnet Desktop-Symbole in frei platzierbare, halbtransparente Boxen. Die Boxen liegen über dem Windows-Desktop, aber unter normalen Fenstern. Symbole lassen sich per Drag-and-drop zwischen Boxen und dem Desktop verschieben; Sortieren, Einklappen, Scrollen und überlappungsfreies Anordnen sind integriert.
 
+## Screenshots
+
+| Boxen | Ordner verwalten |
+|---|---|
+| ![EasyDesk: Boxen mit ausgewählter Box](docs/screenshots/boxen.png) | ![EasyDesk: Ordner in einer Box verwalten](docs/screenshots/ordner.png) |
+
+> Die Screenshots stammen aus einem neutralen Testprofil ohne Benutzernamen, Pfade oder persönliche Dateien.
+
 ---
 
 ## 1. Funktionen
