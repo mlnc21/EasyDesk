@@ -10,7 +10,7 @@ EasyDesk ordnet Desktop-Symbole in frei platzierbare, halbtransparente Boxen. Di
 |---|---|
 | ![EasyDesk: Boxen mit ausgewählter Box](docs/screenshots/boxen.png) | ![EasyDesk: Ordner in einer Box verwalten](docs/screenshots/ordner.png) |
 
-> Die Screenshots stammen aus einem neutralen Testprofil ohne Benutzernamen, Pfade oder persönliche Dateien.
+> Die Screenshots stammen aus einem neutralen Testprofil ohne Benutzernamen oder persönliche Dateien; sichtbare Pfade sind Windows-Standardpfade.
 
 ---
 
