@@ -1,12 +1,12 @@
 // Release-Builds ohne Konsolenfenster starten (Windows-Subsystem "windows").
-// Im Debug-Build bleibt die Konsole fuer Diagnoseausgaben erhalten.
+// Im Debug-Build bleibt die Konsole für Diagnoseausgaben erhalten.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod model;
 
 // ---------------------------------------------------------------------------
-// System-Tray: kleines Versteckfenster, das die Symbole und das Menue
-// verwaltet. Es laeuft im selben Thread wie eframe; die Nachrichten werden
+// System-Tray: kleines Versteckfenster, das die Symbole und das Menü
+// verwaltet. Es läuft im selben Thread wie eframe; die Nachrichten werden
 // von der normalen Win32-Message-Schleife zugestellt.
 // ---------------------------------------------------------------------------
 #[cfg(windows)]
@@ -219,7 +219,7 @@ mod tray {
                     h,
                     0,
                     (sw - w) / 2,
-                    (sh - ht) / 3,
+                    (sh - ht) / 2,
                     w,
                     ht,
                     0x0040 | 0x0020, // SHOWWINDOW | FRAMECHANGED
@@ -233,8 +233,8 @@ mod tray {
     /// Parkt das Einstellungsfenster als 1x1-Fenster in der unteren rechten
     /// Ecke. Es bleibt sichtbar (winit/DWM liefern weiter Zeichenanforderungen),
     /// ist aber praktisch unsichtbar und liegt hinter der Taskleiste. Ein
-    /// minimiertes oder unsichtbares Fenster wuerde den eframe-Update-Loop
-    /// anhalten; dann wuerden Drag-Drops, Sortieren und Speichern nicht mehr
+    /// minimiertes oder unsichtbares Fenster würde den eframe-Update-Loop
+    /// anhalten; dann würden Drag-Drops, Sortieren und Speichern nicht mehr
     /// verarbeitet.
     pub fn park_main() {
         let h = find_main();
@@ -265,8 +265,8 @@ mod tray {
         }
     }
 
-    /// Entfernt den Minimieren-Knopf aus dem nativen Rahmen. Minimieren wuerde
-    /// den Update-Loop anhalten; zum Ausblenden dient das Schliessen (X), das
+    /// Entfernt den Minimieren-Knopf aus dem nativen Rahmen. Minimieren würde
+    /// den Update-Loop anhalten; zum Ausblenden dient das Schließen (X), das
     /// die App parkt.
     pub fn disable_minimize() {
         let h = find_main();
@@ -290,9 +290,9 @@ mod tray {
     }
 
     /// Wird vom Layer-Timer aufgerufen: Falls das Einstellungsfenster
-    /// (z. B. ueber die Taskleiste) minimiert wurde, sofort wiederherstellen
-    /// und als 1x1-Parkfenster ablegen. Ein minimiertes Fenster haelt den
-    /// eframe-Update-Loop an; dann wuerden Drops und Sortieren nicht
+    /// (z. B. über die Taskleiste) minimiert wurde, sofort wiederherstellen
+    /// und als 1x1-Parkfenster ablegen. Ein minimiertes Fenster hält den
+    /// eframe-Update-Loop an; dann würden Drops und Sortieren nicht
     /// verarbeitet.
     pub fn keep_awake() {
         let h = find_main();
@@ -328,7 +328,7 @@ mod tray {
         apply_boxes_visibility(hidden);
     }
 
-    // Eigenes EasyDesk-Logo (violettes Quadrat mit weissem Diamanten).
+    // Eigenes EasyDesk-Logo (violettes Quadrat mit weißem Diamanten).
     const APP_ICON_ICO: &[u8] = include_bytes!("../assets/easydesk.ico");
 
     fn app_icon_handle() -> isize {
@@ -441,7 +441,7 @@ mod tray {
         if menu == 0 {
             return;
         }
-        let open = wide("Oeffnen");
+        let open = wide("Öffnen");
         let toggle = if BOXES_HIDDEN.load(Ordering::Relaxed) {
             wide("Boxen einblenden")
         } else {
@@ -585,7 +585,7 @@ mod tray {
         key.map(|k| (mods, k))
     }
 
-    /// Registriert die drei Hotkeys neu. Rueckgabe: Anzahl erfolgreicher.
+    /// Registriert die drei Hotkeys neu. Rückgabe: Anzahl erfolgreicher.
     pub fn set_hotkeys(show: &str, toggle: &str) -> usize {
         let hwnd = HWND.load(Ordering::Relaxed);
         if hwnd == 0 {
@@ -615,8 +615,8 @@ mod tray {
         ensure_class();
         let name = CLASS.get_or_init(|| wide("EasyDeskTray"));
         let win_name = wide("EasyDeskTray");
-        // Sichtbar, aber weit ausserhalb des Bildschirms: nur so kann das
-        // Fenster Vordergrund fuer TrackPopupMenu werden, ohne aufzufallen.
+        // Sichtbar, aber weit außerhalb des Bildschirms: nur so kann das
+        // Fenster Vordergrund für TrackPopupMenu werden, ohne aufzufallen.
         let hwnd = unsafe {
             CreateWindowExW(
                 0x0000_0080, // WS_EX_TOOLWINDOW
@@ -639,7 +639,7 @@ mod tray {
             TASKBAR_CREATED.store(unsafe { RegisterWindowMessageW(taskbar.as_ptr()) }, Ordering::Relaxed);
             add_icon();
             // Standard-Hotkeys: ALT+6 zeigt das Fenster, ALT+T blendet die
-            // Boxen ein/aus. Schlaegt die Registrierung fehl (anderes
+            // Boxen ein/aus. Schlägt die Registrierung fehl (anderes
             // Programm belegt die Kombination), bleibt der Rest nutzbar.
             unsafe {
                 RegisterHotKey(hwnd, HOTKEY_SHOW, MOD_ALT | MOD_NOREPEAT, 0x36);
@@ -879,7 +879,6 @@ mod widgets {
     extern "system" {
         fn GetModuleHandleW(name: *const u16) -> isize;
         fn GetLocalTime(t: *mut SystemTime);
-        fn GetTickCount() -> u32;
     }
 
     fn wide(s: &str) -> Vec<u16> {
@@ -950,7 +949,7 @@ mod widgets {
         let meta = meta_of(hwnd);
 
         // Gleiche Optik wie die Boxen: Hintergrundbild scheint durch den
-        // Kartenkoerper, Text bleibt deckend.
+        // Kartenkörper, Text bleibt deckend.
         crate::desk::paint_card(hdc, hwnd, rc.r, rc.b, 0x2B2B2B, 30);
 
         SetBkMode(hdc, 1);
@@ -1084,7 +1083,7 @@ mod widgets {
             }
             0x0085 => return 0,
             0x0086 => return 1,
-            0x0084 => return 1, // HTCLIENT: Klick fuer Start/Pause annehmen
+            0x0084 => return 1, // HTCLIENT: Klick für Start/Pause annehmen
             WM_TIMER => {
                 if let Some(meta) = meta_of(hwnd) {
                     if meta.kind == Kind::Pomodoro {
@@ -1221,8 +1220,6 @@ mod widgets {
             );
             if kind != Kind::Notes {
                 SetTimer(hwnd, 1, 1000, std::ptr::null());
-            // Animation der Tanzkarte (nur dieser Bereich wird neu gezeichnet).
-            SetTimer(hwnd, 2, 60, std::ptr::null());
             }
             SetWindowPos(
                 hwnd,
@@ -1305,7 +1302,7 @@ mod widgets {
                 }
                 let rect = (x, y, w, h);
                 if win.rect != rect {
-                    // Nur bei echter Aenderung anfassen: verhindert das
+                    // Nur bei echter Änderung anfassen: verhindert das
                     // Dauerflackern, das ein Neuzeichnen in jedem Frame erzeugt.
                     unsafe {
                         SetWindowPos(
@@ -1378,8 +1375,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-/// egui-Kontext, damit die nativen Box-Fenster die Oberflaeche wecken
-/// koennen (sonst bleiben Aenderungen bei verstecktem Fenster liegen).
+/// egui-Kontext, damit die nativen Box-Fenster die Oberfläche wecken
+/// können (sonst bleiben Änderungen bei verstecktem Fenster liegen).
 static UI_CTX: std::sync::OnceLock<eframe::egui::Context> = std::sync::OnceLock::new();
 
 fn wake_ui() {
@@ -1388,10 +1385,10 @@ fn wake_ui() {
     }
 }
 
-/// Haelt die egui-Schleife am Leben, auch wenn das Einstellungsfenster
+/// Hält die egui-Schleife am Leben, auch wenn das Einstellungsfenster
 /// minimiert oder aus dem Bild geschoben ist. Ohne diesen Takt ruht die
-/// Schleife, und dann wuerden Box-Aktionen (Verschieben, Ausblenden,
-/// Symbolwechsel) nie mehr uebernommen – der Desktop wirkt eingefroren.
+/// Schleife, und dann würden Box-Aktionen (Verschieben, Ausblenden,
+/// Symbolwechsel) nie mehr übernommen – der Desktop wirkt eingefroren.
 fn start_ui_heartbeat() {
     use std::sync::Once;
     static ONCE: Once = Once::new();
@@ -1409,35 +1406,35 @@ const HELP: &str = r#"EasyDesk - Desktop-Boxen (Neubau, ohne Werbung, ohne Konto
 
 Aufruf:
   easydesk                       normaler Start
-  easydesk --screenshot <datei>  Oberflaeche als PNG speichern, beenden
+  easydesk --screenshot <datei>  Oberfläche als PNG speichern, beenden
 
 Bedienung:
-  Boxen-Tab                     Boxen anlegen, einfaerben, Regeln und Snapshots
-  Desktop bearbeiten           freie Anordnung und Groesse der Boxen
+  Boxen-Tab                     Boxen anlegen, einfärben, Regeln und Snapshots
+  Desktop bearbeiten           freie Anordnung und Größe der Boxen
   Titel einer Box ziehen        Box auf dem Desktop verschieben
-  Doppelklick auf Symbol        Symbol oeffnen
-  Rechtsklick auf Symbol        Oeffnen / Speicherort
+  Doppelklick auf Symbol        Symbol öffnen
+  Rechtsklick auf Symbol        Öffnen / Speicherort
   Dateien aus dem Explorer      auf eine Box ziehen
   ALT + 6 / ALT + T / ALT + F   Fenster / Boxen ein-/ausblenden / Suche
-  Schliessen (X)                nur in den Tray; "Beenden" legt alle Symbole
-                                zurueck auf den Desktop
-  Beenden / naechster Start     Beim Beenden wandern alle Box-Symbole auf den
+  Schließen (X)                nur in den Tray; "Beenden" legt alle Symbole
+                                zurück auf den Desktop
+  Beenden / nächster Start     Beim Beenden wandern alle Box-Symbole auf den
                                 Desktop, beim Start wieder in ihre Boxen.
 
 Dateien (im Benutzerprofil):
   %APPDATA%\EasyDesk\config.ini   Aussehen je Box, DesktopIcon_<Name>
-  %APPDATA%\EasyDesk\zonen.json   Boxen, Eintraege, Regeln, Snapshots
+  %APPDATA%\EasyDesk\zonen.json   Boxen, Einträge, Regeln, Snapshots
 "#;
 
 // ---------------------------------------------------------------------------
-// Desktop-Boxen: je Zone ein eigenstaendiges, rahmenloses Fenster
+// Desktop-Boxen: je Zone ein eigenständiges, rahmenloses Fenster
 // ---------------------------------------------------------------------------
 // Der erste Versuch, die Boxen als Kindfenster von Progman anzulegen, war auf
 // Windows 11 unsichtbar: das HWND existierte, wurde aber hinter der
 // Wallpaper-Ebene gezeichnet. Jetzt ist jede Box ein eigenes Top-Level-Fenster
 // mit WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE. WM_NCCALCSIZE entfernt den Rahmen,
 // ohne das Fenster in ein WS_POPUP zu verwandeln; nur so bleibt es sichtbar.
-// HWND_BOTTOM haelt die Boxen hinter normalen Fenstern und vor dem Desktop.
+// HWND_BOTTOM hält die Boxen hinter normalen Fenstern und vor dem Desktop.
 // Der --screenshot-Lauf betritt diesen Pfad nie.
 
 #[cfg(windows)]
@@ -1458,7 +1455,7 @@ mod desk {
     const SWP_NOSIZE: u32 = 0x0001;
     const SWP_NOACTIVATE: u32 = 0x0010;
     const SWP_SHOWWINDOW: u32 = 0x0040;
-    /// `SetWindowPos`-Sonderwert: ans Ende der Z-Ordnung, aber ueber dem
+    /// `SetWindowPos`-Sonderwert: ans Ende der Z-Ordnung, aber über dem
     /// Desktop. Damit liegen die Boxen hinter normalen Fenstern und vor
     /// Wallpaper/Symbolen.
     const HWND_BOTTOM: Hwnd = 1;
@@ -1467,6 +1464,10 @@ mod desk {
     pub struct DeskItem {
         pub name: String,
         pub path: String,
+        /// Ordner erhalten in der Box ein eigenes, färbbares Symbol.
+        pub folder: bool,
+        /// `0x00RRGGBB`; 0 = System-Symbol des Explorers.
+        pub color: u32,
     }
 
     /// Eine Box, wie sie die Desktop-Ebene zeichnet (physische Bildschirmpixel).
@@ -1479,7 +1480,7 @@ mod desk {
         pub frame: u32,
         pub items: Vec<DeskItem>,
         pub icon: i32,
-        /// Schriftgroesse der Beschriftungen in physischen Pixeln.
+        /// Schriftgröße der Beschriftungen in physischen Pixeln.
         pub label_size: i32,
         pub cols: i32,
         pub title_h: i32,
@@ -1500,13 +1501,11 @@ mod desk {
         pub notes_text: String,
         pub calendar: bool,
         pub calendar_text: String,
-        /// Tanz-Silhouette (Gag).
-        pub dancer: bool,
         /// 0 = TT.MM.JJJJ, 1 = JJJJ-MM-TT, 2 = TT.MM.
         pub clock_format: u8,
-        /// Freie Positionen je Widget (0 Uhr, 1 Notizen, 2 Pomodoro, 3 Termin,
-        /// 4 Tanz) in Bildschirmpixeln; (0,0) = automatisch anordnen.
-        pub pos: [(i32, i32); 5],
+        /// Freie Positionen je Widget (0 Uhr, 1 Notizen, 2 Pomodoro, 3 Termin)
+        /// in Bildschirmpixeln; (0,0) = automatisch anordnen.
+        pub pos: [(i32, i32); 4],
     }
 
     #[derive(Clone, Copy)]
@@ -1547,7 +1546,7 @@ mod desk {
         },
     }
 
-    /// Alles, was der WndProc zum Zeichnen und fuer Doppelklicks braucht.
+    /// Alles, was der WndProc zum Zeichnen und für Doppelklicks braucht.
     /// Der WndProc kann keine Rust-Daten am Fenster halten, deshalb diese
     /// Tabelle neben den Fenstern.
     #[derive(Clone)]
@@ -1560,7 +1559,7 @@ mod desk {
         title_h: i32,
         cell_h: i32,
         labels: bool,
-        /// 0 = immer, 1 = beim Ueberfahren, 2 = nie
+        /// 0 = immer, 1 = beim Überfahren, 2 = nie
         title_mode: u8,
         hovered: bool,
         group: String,
@@ -1576,9 +1575,9 @@ mod desk {
     static ICONS_HIDDEN: AtomicBool = AtomicBool::new(false);
     /// Laufender Ziehvorgang: (HWND, Greifversatz x, Greifversatz y).
     static MOVE: Mutex<Option<(Hwnd, i32, i32)>> = Mutex::new(None);
-    /// Fertige Verschiebungen fuer die App: (Zone, x, y) in physischen Pixeln.
+    /// Fertige Verschiebungen für die App: (Zone, x, y) in physischen Pixeln.
     static MOVES: Mutex<Vec<(u64, i32, i32)>> = Mutex::new(Vec::new());
-    /// Laeuft gerade eine native Breitenaenderung?
+    /// Läuft gerade eine native Breitenänderung?
     static RESIZING: AtomicBool = AtomicBool::new(false);
     /// Fertige Breiten: (Zone, Breite) in physischen Pixeln.
     static SIZES: Mutex<Vec<(u64, i32, i32)>> = Mutex::new(Vec::new());
@@ -1597,20 +1596,20 @@ mod desk {
     static MULTI_FOLDER_DROPS: Mutex<Vec<String>> = Mutex::new(Vec::new());
     static CLASS: std::sync::OnceLock<Vec<u16>> = std::sync::OnceLock::new();
     static REGISTERED: AtomicBool = AtomicBool::new(false);
-    /// Globale Koerper-Transparenz in Prozent (aus den Einstellungen).
+    /// Globale Körper-Transparenz in Prozent (aus den Einstellungen).
     static TRANSPARENCY: AtomicU8 = AtomicU8::new(50);
 
-    // Vollflaechige Desktop-Ebene (wie iTops TMainBox): zeichnet Wallpaper
+    // Vollflächige Desktop-Ebene (wie iTops TMainBox): zeichnet Wallpaper
     // und alle nicht in Boxen liegenden Desktop-Symbole.
     static LAYER: AtomicIsize = AtomicIsize::new(0);
     static LAYER_STARTED: AtomicBool = AtomicBool::new(false);
     static LAYER_ITEMS: Mutex<Vec<DeskItem>> = Mutex::new(Vec::new());
     static LAYER_BOXES: Mutex<Vec<LayerBox>> = Mutex::new(Vec::new());
     static LAYER_WIDGETS: Mutex<Option<LayerWidgets>> = Mutex::new(None);
-    /// Double-Buffer: (MemDC, Bitmap, Breite, Hoehe)
+    /// Double-Buffer: (MemDC, Bitmap, Breite, Höhe)
     static LAYER_BACK: Mutex<Option<(isize, isize, i32, i32)>> = Mutex::new(None);
     static LAYER_MODE: Mutex<LayerMode> = Mutex::new(LayerMode::Idle);
-    /// Aktuell ueberfahrenes Element (Box-Zone, Box-Element, Desktop-Symbol).
+    /// Aktuell überfahrenes Element (Box-Zone, Box-Element, Desktop-Symbol).
     static LAYER_HOVER_ZONE: Mutex<Option<u64>> = Mutex::new(None);
     static LAYER_HOVER_ITEM: Mutex<Option<(u64, usize)>> = Mutex::new(None);
     static LAYER_HOVER_DESK: Mutex<Option<usize>> = Mutex::new(None);
@@ -1619,13 +1618,13 @@ mod desk {
     static LAYER_SCROLL: Mutex<Vec<(u64, i32)>> = Mutex::new(Vec::new());
     static LAYER_POMO: Mutex<(i32, bool, bool)> = Mutex::new((25 * 60, false, true));
     static LAYER_SCALE: Mutex<f32> = Mutex::new(1.0);
-    /// (Raster an, Schrittweite in Pixeln) fuer Bewegen/Groesse.
+    /// (Raster an, Schrittweite in Pixeln) für Bewegen/Größe.
     static LAYER_SNAP: Mutex<(bool, i32)> = Mutex::new((false, 16));
     static LAYER_ORIGIN: Mutex<(i32, i32)> = Mutex::new((0, 0));
     static LAYER_DRAG: Mutex<Option<(usize, i32, i32, bool)>> = Mutex::new(None);
     static DESK_TO_BOX: Mutex<Vec<(String, u64, usize)>> = Mutex::new(Vec::new());
     static LAYER_KEY: Mutex<String> = Mutex::new(String::new());
-    // Gerastertes Wandbild (MemDC, Bitmap, Breite, Hoehe, Bild-Generation).
+    // Gerastertes Wandbild (MemDC, Bitmap, Breite, Höhe, Bild-Generation).
 
     pub fn take_desk_to_box() -> Vec<(String, u64, usize)> {
         DESK_TO_BOX
@@ -1641,8 +1640,8 @@ mod desk {
             .unwrap_or((0, 0))
     }
 
-    /// Fenster, hinter dem eine Box/ein Widget eingefuegt wird, damit es
-    /// direkt ueber der Desktop-Ebene liegt.
+    /// Fenster, hinter dem eine Box/ein Widget eingefügt wird, damit es
+    /// direkt über der Desktop-Ebene liegt.
     pub fn above_layer() -> Hwnd {
         let l = LAYER.load(Ordering::Relaxed);
         if l != 0 {
@@ -1671,7 +1670,7 @@ mod desk {
         }
     }
 
-    /// Aktionen, die das native Box-Fenster ausloest und die App ausfuehrt.
+    /// Aktionen, die das native Box-Fenster auslöst und die App ausführt.
     #[derive(Clone, Copy, PartialEq, Eq)]
     pub enum UiAction {
         Settings(u64),
@@ -1683,18 +1682,26 @@ mod desk {
         Sort(u64, u8),
         EmptyBox(u64),
         BringToFront(u64),
+        /// Ordner in einer Box anlegen.
+        NewFolder(u64),
+        /// Ordner in einer Box umbenennen (Zone, Index).
+        RenameItem(u64, usize),
+        /// Ordnerfarbe setzen (Zone, Index, 0x00RRGGBB; 0 = Standard).
+        SetItemColor(u64, usize, u32),
+        /// Eintrag aus einer Box entfernen (Datei/Ordner zurück auf Desktop).
+        RemoveItem(u64, usize),
     }
 
     static ACTIONS: Mutex<Vec<UiAction>> = Mutex::new(Vec::new());
-    /// (Zone, von-Index, nach-Index) fuer manuell verschobene Symbole.
+    /// (Zone, von-Index, nach-Index) für manuell verschobene Symbole.
     static ICON_MOVES: Mutex<Vec<(u64, usize, usize)>> = Mutex::new(Vec::new());
-    /// Symbol wurde aus einer Box herausgezogen und soll zurueck auf den Desktop.
+    /// Symbol wurde aus einer Box herausgezogen und soll zurück auf den Desktop.
     static EJECT: Mutex<Vec<(u64, usize)>> = Mutex::new(Vec::new());
     /// Widget verschoben: (Art, x, y) in Bildschirmpixeln.
     static WIDGET_MOVES: Mutex<Vec<(u8, i32, i32)>> = Mutex::new(Vec::new());
     /// Mehrfachauswahl: (Zone, Index).
     static SELECTION: Mutex<Vec<(u64, usize)>> = Mutex::new(Vec::new());
-    /// "Auswahl entfernen" wurde im Menue gewaehlt.
+    /// "Auswahl entfernen" wurde im Menü gewählt.
     static REMOVE_SELECTED: AtomicBool = AtomicBool::new(false);
     /// Gummiband beim Aufziehen (x1, y1, x2, y2) in Bildschirmpixeln.
     static BAND: Mutex<Option<(i32, i32, i32, i32)>> = Mutex::new(None);
@@ -1959,9 +1966,9 @@ mod desk {
         pt: Point,
     }
 
-    // Fuer den halbtransparenten Boxkoerper: eine einfarbige 32-Bit-Flaeche
-    // mit Alpha-Kanal wird per `AlphaBlend` ueber das Hintergrundbild gelegt.
-    // So bleiben Symbole und Text deckend, waehrend der Koerper durchscheint.
+    // Für den halbtransparenten Boxkörper: eine einfarbige 32-Bit-Fläche
+    // mit Alpha-Kanal wird per `AlphaBlend` über das Hintergrundbild gelegt.
+    // So bleiben Symbole und Text deckend, während der Körper durchscheint.
     #[link(name = "msimg32")]
     extern "system" {
         fn AlphaBlend(
@@ -2055,7 +2062,6 @@ mod desk {
     extern "system" {
         fn GetModuleHandleW(name: *const u16) -> isize;
         fn GetLocalTime(t: *mut SystemTime);
-        fn GetTickCount() -> u32;
     }
 
     #[repr(C)]
@@ -2224,7 +2230,7 @@ mod desk {
         if let Some((image, iw, ih)) = wallpaper() {
             let mut g = 0usize;
             if GdipCreateFromHDC(hdc, &mut g) == 0 {
-                // Windows zeigt ein Bild standardmaessig fuellend und
+                // Windows zeigt ein Bild standardmäßig füllend und
                 // zentriert. Dieselbe Rechnung, nur um die Fensterposition
                 // verschoben, ergibt exakt das Bild, das hinter der Karte liegt.
                 let scale = (screen_w as f32 / iw as f32).max(screen_h as f32 / ih as f32);
@@ -2239,7 +2245,7 @@ mod desk {
             }
         }
         if !painted {
-            // Einfarbiger Desktop: Koerper mit der Desktopfarbe mischen, damit
+            // Einfarbiger Desktop: Körper mit der Desktopfarbe mischen, damit
             // die Transparenz auch ohne Bilddatei stimmt.
             let a = 255u32.saturating_sub((transparency.min(100) as u32) * 255 / 100);
             let desk = GetSysColor(1) & 0x00FF_FFFF;
@@ -2258,8 +2264,8 @@ mod desk {
             return;
         }
 
-        // Koerper als halbtransparente Flaeche ueber das Hintergrundbild.
-        // Ecken bleiben aussen vor (abgerundet), damit sie wie die echte
+        // Körper als halbtransparente Fläche über das Hintergrundbild.
+        // Ecken bleiben außen vor (abgerundet), damit sie wie die echte
         // Tapete durchscheinen.
         let w = rc.r.max(1);
         let h = rc.b.max(1);
@@ -2321,7 +2327,7 @@ mod desk {
         AlphaBlend(hdc, 0, 0, w, h, mem, 0, 0, w, h, blend);
         if rgn != 0 {
             // NULL hebt den Clip wieder auf (SelectClipRgn liefert keinen
-            // alten Handle zurueck, sondern nur die Komplexitaet).
+            // alten Handle zurück, sondern nur die Komplexität).
             SelectClipRgn(hdc, 0);
             DeleteObject(rgn);
         }
@@ -2538,7 +2544,7 @@ mod desk {
         Some(slot.min(meta.items.len() - 1))
     }
 
-    /// Ziel-Box unter einem Bildschirmpunkt, ausser der Quell-Zone.
+    /// Ziel-Box unter einem Bildschirmpunkt, außer der Quell-Zone.
     fn zone_at_screen_except(p: Point, skip_zone: u64) -> Option<Hwnd> {
         if let Ok(g) = META.lock() {
             for (h, m) in g.iter() {
@@ -2603,8 +2609,8 @@ mod desk {
         let meta = meta_of(hwnd);
 
         let transparency = TRANSPARENCY.load(Ordering::Relaxed);
-        // Hintergrundbild + halbtransparenter Koerper: exakt der Eindruck
-        // einer durchsichtigen Box, waehrend Symbole und Text deckend bleiben.
+        // Hintergrundbild + halbtransparenter Körper: exakt der Eindruck
+        // einer durchsichtigen Box, während Symbole und Text deckend bleiben.
         paint_card(hdc, hwnd, rc.r, rc.b, body, transparency);
 
         let frame_brush = CreateSolidBrush(colour_ref(if frame == 0 { 0x5C8CD6 } else { frame }));
@@ -2689,7 +2695,7 @@ mod desk {
                     &mut tr,
                     0x0000_0001 | 0x0000_0004 | 0x0000_0020 | 0x0000_8000 | 0x0000_0800,
                 );
-                // Einklapp-Pfeil rechts als gezeichnete Linien (unabhaengig
+                // Einklapp-Pfeil rechts als gezeichnete Linien (unabhängig
                 // von der Schriftart).
                 let pen = CreatePen(0, 2, colour_ref(0xFFFFFF));
                 let old_pen = SelectObject(hdc, pen);
@@ -2876,14 +2882,14 @@ mod desk {
             0x0085 => return 0, // WM_NCPAINT: keinen Rahmen malen
             0x0086 => return 1, // WM_NCACTIVATE: keinen Nichtclient-Bereich neu malen
             0x0082 => return 3, // WM_MOUSEACTIVATE: MA_NOACTIVATE (Klick nicht schlucken)
-            0x00A2 => return 3, // WM_NCMOUSEACTIVATE: dito fuer Kanten/Ecken
+            0x00A2 => return 3, // WM_NCMOUSEACTIVATE: dito für Kanten/Ecken
             0x0231 => {
                 // WM_ENTERSIZEMOVE
                 RESIZING.store(true, Ordering::Relaxed);
                 return 0;
             }
             0x0232 => {
-                // WM_EXITSIZEMOVE: neue Groesse und Position an die App melden.
+                // WM_EXITSIZEMOVE: neue Größe und Position an die App melden.
                 RESIZING.store(false, Ordering::Relaxed);
                 let mut rc = WRect { l: 0, t: 0, r: 0, b: 0 };
                 unsafe { GetWindowRect(hwnd, &mut rc) };
@@ -2915,7 +2921,7 @@ mod desk {
             }
             0x0084 => {
                 // WM_NCHITTEST: an den Seiten breiter/ schmaler ziehen,
-                // sonst normales Klickziel fuer Symbole und Titelleiste.
+                // sonst normales Klickziel für Symbole und Titelleiste.
                 let mut p = Point {
                     x: (lp & 0xFFFF) as i16 as i32,
                     y: ((lp >> 16) & 0xFFFF) as i16 as i32,
@@ -2956,7 +2962,7 @@ mod desk {
                 return 0;
             }
             0x0203 => {
-                // WM_LBUTTONDBLCLK: Titel = ein-/ausklappen, Symbol = oeffnen.
+                // WM_LBUTTONDBLCLK: Titel = ein-/ausklappen, Symbol = öffnen.
                 let mut pt = Point { x: 0, y: 0 };
                 let mut rc = WRect { l: 0, t: 0, r: 0, b: 0 };
                 unsafe {
@@ -2981,7 +2987,7 @@ mod desk {
             }
             0x0201 => {
                 // WM_LBUTTONDOWN: Registerkarten, Einklapp-Pfeil, Symbol-Drag
-                // oder Verschieben der Box (leere Flaeche).
+                // oder Verschieben der Box (leere Fläche).
                 let mut pt = Point { x: 0, y: 0 };
                 let mut rc = WRect { l: 0, t: 0, r: 0, b: 0 };
                 unsafe {
@@ -3049,7 +3055,7 @@ mod desk {
                         }
                         return 0;
                     }
-                    // Leere Flaeche: Box verschieben.
+                    // Leere Fläche: Box verschieben.
                     let mut wr = WRect { l: 0, t: 0, r: 0, b: 0 };
                     let mut p = Point { x: 0, y: 0 };
                     unsafe {
@@ -3064,7 +3070,7 @@ mod desk {
                 }
             }
             0x02A3 => {
-                // WM_MOUSELEAVE: Titel wieder ausblenden, wenn gewuenscht.
+                // WM_MOUSELEAVE: Titel wieder ausblenden, wenn gewünscht.
                 if let Ok(mut g) = META.lock() {
                     if let Some((_, m)) = g.iter_mut().find(|(h, _)| *h == hwnd) {
                         if m.hovered {
@@ -3234,7 +3240,7 @@ mod desk {
                 return 0;
             }
             0x0205 => {
-                // WM_RBUTTONUP: Menue fuer Symbol oder Box.
+                // WM_RBUTTONUP: Menü für Symbol oder Box.
                 let mut pt = Point { x: 0, y: 0 };
                 let mut rc = WRect { l: 0, t: 0, r: 0, b: 0 };
                 unsafe {
@@ -3247,8 +3253,8 @@ mod desk {
                         if let Some(it) = meta.items.get(index) {
                             let menu = unsafe { CreatePopupMenu() };
                             if menu != 0 {
-                                let open = wide("Oeffnen");
-                                let reveal = wide("Speicherort oeffnen");
+                                let open = wide("Öffnen");
+                                let reveal = wide("Speicherort öffnen");
                                 unsafe {
                                     AppendMenuW(menu, 0, 1, open.as_ptr());
                                     AppendMenuW(menu, 0, 2, reveal.as_ptr());
@@ -3280,7 +3286,7 @@ mod desk {
                         }
                         return 0;
                     }
-                    // Box-Menue auf Titel oder leerer Flaeche.
+                    // Box-Menü auf Titel oder leerer Fläche.
                     let menu = unsafe { CreatePopupMenu() };
                     if menu != 0 {
                         let collapse = wide(if meta.collapsed {
@@ -3342,7 +3348,7 @@ mod desk {
         }
         let name = CLASS.get_or_init(|| wide("ZonenKind"));
         let wc = WndClass {
-            style: 0x0008, // CS_DBLCLKS: noetig fuer WM_LBUTTONDBLCLK
+            style: 0x0008, // CS_DBLCLKS: nötig für WM_LBUTTONDBLCLK
             wndproc: zone_wndproc as *const () as usize,
             cls_extra: 0,
             wnd_extra: 0,
@@ -3353,7 +3359,7 @@ mod desk {
             menu: std::ptr::null(),
             name: name.as_ptr(),
         };
-        // 0 heisst auch "Klasse gibt es schon" -- dann legt CreateWindowExW sie an.
+        // 0 heißt auch "Klasse gibt es schon" -- dann legt CreateWindowExW sie an.
         let _ = unsafe { RegisterClassW(&wc) };
         REGISTERED.store(true, Ordering::Relaxed);
     }
@@ -3389,8 +3395,8 @@ mod desk {
     }
 
     /// Nur der echte Desktop-Container ist Progman bzw. der WorkerW, der
-    /// SHELLDLL_DefView enthaelt. Auf Windows 11 gibt es mehrere (auch
-    /// versteckte) WorkerW-Fenster, die ueber normalen Fenstern liegen.
+    /// SHELLDLL_DefView enthält. Auf Windows 11 gibt es mehrere (auch
+    /// versteckte) WorkerW-Fenster, die über normalen Fenstern liegen.
     fn is_desktop_container(h: Hwnd) -> bool {
         let cls = desk_class(h);
         if cls == "Progman" {
@@ -3403,7 +3409,7 @@ mod desk {
     }
 
     fn desktop_top() -> Hwnd {
-        // Fenster direkt ueber der Desktop-Ebene. So liegt die Ebene ueber den
+        // Fenster direkt über der Desktop-Ebene. So liegt die Ebene über den
         // Desktop-Symbolen, aber unter normalen Fenstern.
         let mut h = unsafe { GetTopWindow(0) };
         let mut prev: Hwnd = 0;
@@ -3415,9 +3421,9 @@ mod desk {
             h = unsafe { GetWindow(h, 2) }; // GW_HWNDNEXT
         }
         if prev == 0 {
-            // Kein normales Fenster ueber dem Desktop: dann ganz nach oben.
-            // Sobald ein normales Fenster geoeffnet wird, liegt es automatisch
-            // darueber; die Ebene bleibt trotzdem ueber dem Desktop.
+            // Kein normales Fenster über dem Desktop: dann ganz nach oben.
+            // Sobald ein normales Fenster geöffnet wird, liegt es automatisch
+            // darüber; die Ebene bleibt trotzdem über dem Desktop.
             0 // HWND_TOP
         } else {
             prev
@@ -3448,8 +3454,8 @@ mod desk {
         false
     }
 
-    /// Falls das Loslassen ueber dem transparenten Desktop verloren ging,
-    /// den Drag hier abschliessen: Drop einreihen, Modus zuruecksetzen und
+    /// Falls das Loslassen über dem transparenten Desktop verloren ging,
+    /// den Drag hier abschließen: Drop einreihen, Modus zurücksetzen und
     /// die Ebene neu zeichnen (entfernt auch den Ghost).
     unsafe fn layer_reset_mode_if_released(hwnd: Hwnd) {
         let mode = *LAYER_MODE.lock().unwrap_or_else(|e| e.into_inner());
@@ -3511,8 +3517,8 @@ mod desk {
         } else {
             desktop_top()
         };
-        // GW_HWNDPREV (3): Fenster direkt ueber uns. Nur umordnen, wenn sich
-        // die Z-Ordnung wirklich geaendert hat (sonst flackert es).
+        // GW_HWNDPREV (3): Fenster direkt über uns. Nur umordnen, wenn sich
+        // die Z-Ordnung wirklich geändert hat (sonst flackert es).
         let above = unsafe { GetWindow(l, 3) };
         if after != l && above != after {
             unsafe {
@@ -3547,8 +3553,8 @@ mod desk {
         let _ = RegisterClassW(&wc);
         let (vx, vy, vw, vh) = {
             // Gesamter virtueller Bildschirm (alle Monitore). Die transparenten
-            // Bereiche sind klickdurchlaessig, Taskleiste und Fenster liegen
-            // ohnehin darueber.
+            // Bereiche sind klickdurchlässig, Taskleiste und Fenster liegen
+            // ohnehin darüber.
             let x = GetSystemMetrics(76); // SM_XVIRTUALSCREEN
             let y = GetSystemMetrics(77);
             let w = GetSystemMetrics(78);
@@ -3568,8 +3574,8 @@ mod desk {
             *o = (vx, vy);
         }
         let style = 0x14CF_0000u32; // OVERLAPPEDWINDOW|VISIBLE
-        // WS_EX_LAYERED + Farbschluessel: Alles ausserhalb der Boxen ist
-        // durchsichtig und klickdurchlaessig. Die Windows-Symbole und das
+        // WS_EX_LAYERED + Farbschlüssel: Alles außerhalb der Boxen ist
+        // durchsichtig und klickdurchlässig. Die Windows-Symbole und das
         // Hintergrundbild bleiben die echten Desktop-Inhalte.
         let ex = 0x0800_0080u32 | 0x0008_0000u32; // NOACTIVATE|TOOLWINDOW|LAYERED
         let hwnd = CreateWindowExW(
@@ -3601,8 +3607,6 @@ mod desk {
             );
             // Kurzer Takt: Drag-Freigabe erkennen und Uhr/Widgets aktualisieren.
             SetTimer(hwnd, 1, 200, std::ptr::null());
-            // Animation der Tanzkarte (nur dieser Bereich wird neu gezeichnet).
-            SetTimer(hwnd, 2, 60, std::ptr::null());
             if let Ok(mut s) = LAYER_SCALE.lock() {
                 *s = scale;
             }
@@ -3620,7 +3624,7 @@ mod desk {
         }
         // Nie auf den Ebenen-Thread warten: ein blockierender Warteschritt im
         // UI-Thread hat die App frieren lassen, wenn der Thread gerade beendet
-        // wurde. Beim naechsten Frame ist das Fenster da (oder der Thread wird
+        // wurde. Beim nächsten Frame ist das Fenster da (oder der Thread wird
         // neu gestartet, nachdem er sich sauber abgemeldet hat).
         if !LAYER_STARTED.swap(true, Ordering::SeqCst) {
             let s = scale;
@@ -3660,8 +3664,8 @@ mod desk {
         if layer_above_box(hwnd) {
             layer_rebottom(hwnd);
         }
-        // Nur die Symbolliste setzen. Neu gezeichnet wird ausschliesslich in
-        // `sync_layer_model`, wenn sich das Modell wirklich geaendert hat –
+        // Nur die Symbolliste setzen. Neu gezeichnet wird ausschließlich in
+        // `sync_layer_model`, wenn sich das Modell wirklich geändert hat –
         // sonst entsteht eine Dauer-Schleife aus Invalidate/Paint.
         if let Ok(mut g) = LAYER_ITEMS.lock() {
             *g = items.to_vec();
@@ -3669,14 +3673,13 @@ mod desk {
     }
 
     /// Vergleicht alle Felder, die die Darstellung einer Box beeinflussen.
-    /// Fehlt hier ein Feld, aendert sich zwar der `LAYER_KEY`, aber die Box
-    /// wird nicht neu gezeichnet -- sichtbar erst beim naechsten Hover.
+    /// Fehlt hier ein Feld, ändert sich zwar der `LAYER_KEY`, aber die Box
+    /// wird nicht neu gezeichnet -- sichtbar erst beim nächsten Hover.
     pub(crate) fn layer_box_visual_changed(old: &LayerBox, new: &LayerBox) -> bool {
         let items_changed = old.items.len() != new.items.len()
-            || old.items.first().map(|i| i.path.as_str())
-                != new.items.first().map(|i| i.path.as_str())
-            || old.items.last().map(|i| i.path.as_str())
-                != new.items.last().map(|i| i.path.as_str());
+            || old.items.iter().zip(new.items.iter()).any(|(a, b)| {
+                a.path != b.path || a.folder != b.folder || a.color != b.color
+            });
         old.rect != new.rect
             || old.collapsed != new.collapsed
             || old.title != new.title
@@ -3708,9 +3711,9 @@ mod desk {
         if let Ok(mut s) = LAYER_SNAP.lock() {
             *s = snap;
         }
-        // Waehrend eines Drags die lokale Darstellung nicht ueberschreiben.
-        // (Ein haengender Modus wird vom Timer in layer_rebottom nach spaetestens
-        // einer Sekunde zurueckgesetzt.)
+        // Während eines Drags die lokale Darstellung nicht überschreiben.
+        // (Ein hängender Modus wird vom Timer in layer_rebottom nach spätestens
+        // einer Sekunde zurückgesetzt.)
         if !matches!(
             *LAYER_MODE.lock().unwrap_or_else(|e| e.into_inner()),
             LayerMode::Idle
@@ -3720,8 +3723,8 @@ mod desk {
         let mut key = format!("{scale}");
         for b in boxes {
             // Alle sichtbaren Eigenschaften in den Key aufnehmen, damit
-            // Aenderungen an Titelmodus, Beschriftungsgroesse usw. sofort
-            // neu gezeichnet werden (nicht erst beim naechsten Hover).
+            // Änderungen an Titelmodus, Beschriftungsgröße usw. sofort
+            // neu gezeichnet werden (nicht erst beim nächsten Hover).
             key.push_str(&format!(
                 "{}|{},{},{},{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{};",
                 b.zone,
@@ -3745,20 +3748,27 @@ mod desk {
             ));
             for it in &b.items {
                 key.push_str(&it.path);
+                key.push('\u{2}');
+                key.push_str(if it.folder { "1" } else { "0" });
+                key.push('\u{2}');
+                key.push_str(&format!("{}", it.color));
                 key.push('\u{1}');
             }
         }
         for it in items {
             key.push_str(&it.path);
+            key.push('\u{2}');
+            key.push_str(if it.folder { "1" } else { "0" });
+            key.push('\u{2}');
+            key.push_str(&format!("{}", it.color));
             key.push('\u{1}');
         }
         key.push_str(&format!(
-            "{}|{}|{}|{}|{}|{}|{}|{}|{:?}|{}",
+            "{}|{}|{}|{}|{}|{}|{}|{:?}|{}",
             widgets.clock,
             widgets.notes,
             widgets.pomodoro,
             widgets.calendar,
-            widgets.dancer,
             widgets.notes_text,
             widgets.calendar_text,
             widgets.clock_format,
@@ -3776,7 +3786,7 @@ mod desk {
             }
             Err(_) => true,
         };
-        // Vor dem Ueberschreiben die Aenderungen ermitteln, damit nur die
+        // Vor dem Überschreiben die Änderungen ermitteln, damit nur die
         // betroffenen Boxen neu gezeichnet werden (kein Vollbild-Flackern).
         let mut regions: Vec<WRect> = Vec::new();
         let mut full = false;
@@ -3798,7 +3808,7 @@ mod desk {
                     }
                 }
             }
-            // Widgets aendern sich selten; dann die ganze Ebene neu zeichnen.
+            // Widgets ändern sich selten; dann die ganze Ebene neu zeichnen.
             let widgets_changed = LAYER_WIDGETS
                 .lock()
                 .ok()
@@ -3807,7 +3817,6 @@ mod desk {
                         || w.notes != widgets.notes
                         || w.pomodoro != widgets.pomodoro
                         || w.calendar != widgets.calendar
-                        || w.dancer != widgets.dancer
                         || w.notes_text != widgets.notes_text
                         || w.calendar_text != widgets.calendar_text
                         || w.clock_format != widgets.clock_format
@@ -3817,7 +3826,7 @@ mod desk {
             if widgets_changed {
                 full = true;
             }
-            // Sicherheitsnetz: Aendert sich der Key, ohne dass eine
+            // Sicherheitsnetz: Ändert sich der Key, ohne dass eine
             // Box-Region erkannt wurde (z. B. nur die Skalierung), muss
             // trotzdem neu gezeichnet werden.
             if regions.is_empty() {
@@ -3857,7 +3866,7 @@ mod desk {
     pub fn destroy_layer() {
         let hwnd = LAYER.swap(0, Ordering::Relaxed);
         if hwnd != 0 && unsafe { IsWindow(hwnd) } != 0 {
-            // Das Fenster gehoert dem Ebenen-Thread: nur per Nachricht schliessen.
+            // Das Fenster gehört dem Ebenen-Thread: nur per Nachricht schließen.
             unsafe { PostMessageW(hwnd, 0x0010, 0, 0) };
         }
     }
@@ -4082,7 +4091,7 @@ mod desk {
         let mem = CreateCompatibleDC(0);
         let old = SelectObject(mem, dib);
         // Bestehenden Clip (z. B. Boxbereich) erhalten. Vorher wurde er
-        // geloescht, wodurch Hover-Flaechen und Labels aus der Box
+        // gelöscht, wodurch Hover-Flächen und Labels aus der Box
         // herausgezeichnet werden konnten.
         let saved = SaveDC(hdc);
         let rgn = CreateRoundRectRgn(x, y, x + w + 1, y + h + 1, 10, 10);
@@ -4109,6 +4118,52 @@ mod desk {
         DeleteObject(dib);
     }
 
+    /// `0x00RRGGBB` heller/dunkler mischen. Wird für die Ordnerfarbe
+    /// gebraucht, damit Tab und Korpus nicht wie eine flache Fläche wirken.
+    fn shade_rgb(rgb: u32, factor: f32) -> u32 {
+        let scale = |v: u32| ((v as f32 * factor).round().clamp(0.0, 255.0)) as u32;
+        (scale((rgb >> 16) & 0xFF) << 16)
+            | (scale((rgb >> 8) & 0xFF) << 8)
+            | scale(rgb & 0xFF)
+    }
+
+    /// Zeichnet ein Ordnersymbol in der gewählten Farbe. Nur für Ordner mit
+    /// eigener Farbe; alle anderen bekommen weiterhin das Shell-Symbol.
+    unsafe fn draw_colored_folder(hdc: Hdc, x: i32, y: i32, size: i32, rgb: u32) {
+        let s = size.max(12);
+        let light = CreateSolidBrush(colour_ref(shade_rgb(rgb, 1.22)));
+        let base = CreateSolidBrush(colour_ref(rgb));
+        let edge = CreatePen(0, (s / 28).max(1), colour_ref(shade_rgb(rgb, 0.66)));
+        let old_brush = SelectObject(hdc, light);
+        let old_pen = SelectObject(hdc, edge);
+        // Hinterer Tab, leicht heller als der Korpus.
+        RoundRect(
+            hdc,
+            x + s / 10,
+            y + s / 5,
+            x + s / 2,
+            y + s / 2,
+            s / 4,
+            s / 5,
+        );
+        SelectObject(hdc, base);
+        // Korpus mit abgerundeten Ecken.
+        RoundRect(
+            hdc,
+            x + s / 24,
+            y + s / 3,
+            x + s - s / 24,
+            y + s - s / 8,
+            s / 5,
+            s / 5,
+        );
+        SelectObject(hdc, old_brush);
+        SelectObject(hdc, old_pen);
+        DeleteObject(light);
+        DeleteObject(base);
+        DeleteObject(edge);
+    }
+
     unsafe fn draw_layer_box(hdc: Hdc, b: &LayerBox, _scale: f32) {
         let (x, y, w, h) = b.rect;
         let vh = box_visible_height(b);
@@ -4124,7 +4179,7 @@ mod desk {
         SetTextColor(hdc, colour_ref(0xFFFFFF));
         let title_h = b.title_h;
         // Beim Hover-Titel ein dunkles, halbtransparentes Band hinter den
-        // Titel legen, damit er ueber den Symbolen lesbar bleibt.
+        // Titel legen, damit er über den Symbolen lesbar bleibt.
         if b.title_mode == 1 && !b.collapsed && title_visible(b) {
             layer_alpha_rect(hdc, x, y, w, title_h.max(26), 0x000000, 120);
         }
@@ -4162,8 +4217,8 @@ mod desk {
                 0x0000_0001 | 0x0000_0004 | 0x0000_0020 | 0x0000_8000 | 0x0000_0800,
             );
             // Einklapp-Pfeil: runder Button mit weichem Chevron (GDI+,
-            // kantengeglaettet). Eingeklappt zeigt er nach rechts, ausgeklappt
-            // nach unten – wie in gaengigen Baum-/Akkordeon-Ansichten.
+            // kantengeglättet). Eingeklappt zeigt er nach rechts, ausgeklappt
+            // nach unten – wie in gängigen Baum-/Akkordeon-Ansichten.
             let btn_w = ((title_h as f32) * 0.9).max(28.0) as i32;
             let btn_h = ((title_h as f32) * 0.7).max(22.0) as i32;
             let bx = x + w - btn_w - 8;
@@ -4176,8 +4231,8 @@ mod desk {
                 unsafe { GetCursorPos(&mut p) };
                 layer_chevron_hit(b, p.x - vx, p.y - vy)
             };
-            // GDI+ zeichnet in Geraetekoordinaten; den GDI-Viewport kurz
-            // zuruecksetzen und danach wiederherstellen.
+            // GDI+ zeichnet in Gerätekoordinaten; den GDI-Viewport kurz
+            // zurücksetzen und danach wiederherstellen.
             let (vx0, vy0) = layer_origin();
             SetViewportOrgEx(hdc, 0, 0, std::ptr::null_mut());
             let mut gg: usize = 0;
@@ -4219,9 +4274,9 @@ mod desk {
         if b.collapsed {
             return;
         }
-        // Alles, was zu den Symbolen/Beschriftungen gehoert, auf die sichtbare
-        // Boxflaeche begrenzen. Sonst koennen bei manuell verkleinerten Boxen
-        // Beschriftungen ausserhalb der Box auf dem Desktop stehen bleiben.
+        // Alles, was zu den Symbolen/Beschriftungen gehört, auf die sichtbare
+        // Boxfläche begrenzen. Sonst können bei manuell verkleinerten Boxen
+        // Beschriftungen außerhalb der Box auf dem Desktop stehen bleiben.
         let saved_clip = SaveDC(hdc);
         IntersectClipRect(hdc, x, y, x + w, y + vh);
         let pad = 10;
@@ -4232,7 +4287,7 @@ mod desk {
         let items_top = box_items_top(b);
         let scroll = box_scroll(b);
         let hover_item = LAYER_HOVER_ITEM.lock().ok().and_then(|g| *g);
-        // Eigene, skalierte Schrift fuer die Beschriftungen. Vorher wurde die
+        // Eigene, skalierte Schrift für die Beschriftungen. Vorher wurde die
         // kleine GDI-Standardschrift benutzt, dadurch waren die Labels winzig.
         let label_face = wide("Segoe UI");
         let label_font = CreateFontW(
@@ -4265,22 +4320,29 @@ mod desk {
             }
             let hov = hover_item == Some((b.zone, i)) && !b.collapsed;
             if hov {
-                // Hover wie bei den Desktop-Symbolen: dezente helle Flaeche.
+                // Hover wie bei den Desktop-Symbolen: dezente helle Fläche.
                 layer_alpha_rect(hdc, cx, cy, cell_w - 1, cell_h - 1, 0xFFFFFF, 46);
             }
-            let ic = icon_cached(&it.path);
-            if ic != 0 {
-                DrawIconEx(
-                    hdc,
-                    cx + (cell_w - icon) / 2,
-                    cy,
-                    ic,
-                    icon,
-                    icon,
-                    0,
-                    0,
-                    3,
-                );
+            let mut icon_drawn = false;
+            if it.folder && it.color != 0 {
+                draw_colored_folder(hdc, cx + (cell_w - icon) / 2, cy, icon, it.color);
+                icon_drawn = true;
+            }
+            if !icon_drawn {
+                let ic = icon_cached(&it.path);
+                if ic != 0 {
+                    DrawIconEx(
+                        hdc,
+                        cx + (cell_w - icon) / 2,
+                        cy,
+                        ic,
+                        icon,
+                        icon,
+                        0,
+                        0,
+                        3,
+                    );
+                }
             }
             let mut tr = WRect {
                 l: cx + 2,
@@ -4316,7 +4378,7 @@ mod desk {
         SelectObject(hdc, old_label_font);
         DeleteObject(label_font);
         if b.items.is_empty() {
-            let hint = "Ziehen Sie Datei- oder Ordnersymbole, um sie in die Box einzufuegen.";
+            let hint = "Ziehen Sie Datei- oder Ordnersymbole, um sie in die Box einzufügen.";
             let t: Vec<u16> = hint.encode_utf16().collect();
             let mut tr = WRect {
                 l: x + 24,
@@ -4409,15 +4471,8 @@ mod desk {
                 if !enabled {
                     return;
                 }
-                let (px, py) = wg.pos[(kind as usize).min(4)];
-                let (dx, dy) = if kind == 4 {
-                    (
-                        work.r - w - (20.0 * s) as i32,
-                        work.b - h - (20.0 * s) as i32,
-                    )
-                } else {
-                    (default_x, *y)
-                };
+                let (px, py) = wg.pos[(kind as usize).min(3)];
+                let (dx, dy) = (default_x, *y);
                 let mut x = if px > 0 { px } else { dx };
                 let mut yy = if py > 0 { py } else { dy };
                 x = x.clamp(work.l, (work.r - w).max(work.l));
@@ -4454,15 +4509,12 @@ mod desk {
                     }
                 }
                 out.push((kind, x, yy, w, h));
-                if kind != 4 {
-                    *y = yy + h + gap;
-                }
+                *y = yy + h + gap;
             };
             place(0, wg.clock, (280.0 * s) as i32, (140.0 * s) as i32, &mut out, &mut y);
             place(1, wg.notes, (280.0 * s) as i32, (240.0 * s) as i32, &mut out, &mut y);
             place(2, wg.pomodoro, (250.0 * s) as i32, (250.0 * s) as i32, &mut out, &mut y);
             place(3, wg.calendar, (300.0 * s) as i32, (170.0 * s) as i32, &mut out, &mut y);
-            place(4, wg.dancer, (220.0 * s) as i32, (280.0 * s) as i32, &mut out, &mut y);
         }
         out
     }
@@ -4486,10 +4538,10 @@ mod desk {
                         hour: 0, minute: 0, second: 0, milliseconds: 0,
                     };
                     GetLocalTime(&mut t);
-                    // Alle Masse folgen der Widget-Groesse, damit die Uhr bei
+                    // Alle Maße folgen der Widget-Größe, damit die Uhr bei
                     // jeder DPI-Skalierung denselben Rand und dieselbe
                     // Innenabstands-Logik hat. Das Datum bekommt eine eigene,
-                    // kleinere Schrift und liegt immer innerhalb der Fuellung.
+                    // kleinere Schrift und liegt immer innerhalb der Füllung.
                     let pad = (w as f32 * 0.06).max(10.0) as i32;
                     let title_px = (h as f32 * 0.11).max(12.0);
                     let f = CreateFontW(
@@ -4558,7 +4610,7 @@ mod desk {
                     text_out(hdc, x + 18, y + 12, "Termin");
                     let mut tr = WRect { l: x + 18, t: y + 42, r: x + w - 18, b: y + h - 14 };
                     let text: Vec<u16> = if wg.calendar_text.trim().is_empty() {
-                        "Keine ICS-Datei gewaehlt (Einstellungen > Widgets)."
+                        "Keine ICS-Datei gewählt (Einstellungen > Widgets)."
                             .encode_utf16()
                             .collect()
                     } else {
@@ -4567,113 +4619,12 @@ mod desk {
                     SetTextColor(hdc, colour_ref(0xE0E0E0));
                     DrawTextW(hdc, text.as_ptr(), text.len() as i32, &mut tr, 0x0000_0010 | 0x0000_0800);
                 }
-                _ => {
-                    // Deckende dunkle Buehne, damit die Silhouette sichtbar ist.
-                    let solid = CreateSolidBrush(colour_ref(0x0E0E16));
-                    let rc = WRect { l: x + 1, t: y + 1, r: x + w - 1, b: y + h - 1 };
-                    FillRect(hdc, &rc, solid);
-                    DeleteObject(solid);
-                    SetTextColor(hdc, colour_ref(0xFFFFFF));
-                    text_out(hdc, x + 18, y + 12, "Tanzbühne");
-                    draw_dancer(hdc, x, y, w, h);
-                }
+                _ => {}
             }
         }
     }
-
-    /// Kleine tanzende Silhouette an einer Stange – lokale Gag-Animation,
-    /// ohne fremde Bilddateien. Rein schematisch, nicht explizit.
-    unsafe fn draw_dancer(hdc: Hdc, x: i32, y: i32, w: i32, h: i32) {
-        // Auf die Karte begrenzen, damit Arme/Beine nicht herausragen.
-        let saved = SaveDC(hdc);
-        IntersectClipRect(hdc, x, y, x + w, y + h);
-        let s = (h as f32 / 280.0).max(0.6);
-        let t = (GetTickCount() as f32) / 1000.0;
-        let p = t * 5.2;
-        let top = y + (46.0 * s) as i32;
-        let floor = y + h - (14.0 * s) as i32;
-        let pole_x = x + (w as f32 * 0.38) as i32;
-        // Stange
-        let pole_pen = CreatePen(0, (2.0 * s) as i32, colour_ref(0xC8C8C8));
-        let old_pen = SelectObject(hdc, pole_pen);
-        MoveToEx(hdc, pole_x, top, std::ptr::null_mut());
-        LineTo(hdc, pole_x, floor);
-        SelectObject(hdc, old_pen);
-        DeleteObject(pole_pen);
-        // Buehnenlicht
-        let brush = CreateSolidBrush(colour_ref(0x26263A));
-        let spot = WRect {
-            l: x + (18.0 * s) as i32,
-            t: floor - (12.0 * s) as i32,
-            r: x + w - (18.0 * s) as i32,
-            b: floor + (10.0 * s) as i32,
-        };
-        let old_brush = SelectObject(hdc, brush);
-        Ellipse(hdc, spot.l, spot.t, spot.r, spot.b);
-        SelectObject(hdc, old_brush);
-        DeleteObject(brush);
-
-        let hip_x = pole_x - (40.0 * s) as i32 + (p.sin() * 14.0 * s) as i32;
-        let hip_y = floor - (120.0 * s) as i32;
-        let sh_x = hip_x + (p.sin() * 8.0 * s) as i32;
-        let sh_y = hip_y - (78.0 * s) as i32;
-        let pen = CreatePen(0, (5.0 * s) as i32, colour_ref(0xF0F0F8));
-        let old = SelectObject(hdc, pen);
-        // Koerper
-        MoveToEx(hdc, hip_x, hip_y, std::ptr::null_mut());
-        LineTo(hdc, sh_x, sh_y);
-        // Beine
-        let l1 = p.sin() * 0.9;
-        let l2 = (p + 1.7).sin().abs() * 0.5;
-        MoveToEx(hdc, hip_x, hip_y, std::ptr::null_mut());
-        LineTo(
-            hdc,
-            hip_x - (20.0 * s) as i32 + (l1 * 12.0 * s) as i32,
-            hip_y + (40.0 * s) as i32,
-        );
-        LineTo(
-            hdc,
-            hip_x - (30.0 * s) as i32 + (l1 * 30.0 * s) as i32,
-            floor,
-        );
-        MoveToEx(hdc, hip_x, hip_y, std::ptr::null_mut());
-        LineTo(
-            hdc,
-            hip_x + (16.0 * s) as i32 + (l2 * 18.0 * s) as i32,
-            hip_y + (36.0 * s) as i32,
-        );
-        LineTo(
-            hdc,
-            hip_x + (24.0 * s) as i32 + (l2 * 34.0 * s) as i32,
-            floor,
-        );
-        // Arme: einer an der Stange, einer schwingt
-        MoveToEx(hdc, sh_x, sh_y, std::ptr::null_mut());
-        LineTo(
-            hdc,
-            pole_x,
-            hip_y - (45.0 * s) as i32 + (p.cos() * 10.0 * s) as i32,
-        );
-        MoveToEx(hdc, sh_x, sh_y, std::ptr::null_mut());
-        LineTo(
-            hdc,
-            sh_x - (34.0 * s) as i32 + ((p + 1.3).sin() * 22.0 * s) as i32,
-            sh_y + (40.0 * s) as i32 + (p.cos() * 16.0 * s) as i32,
-        );
-        SelectObject(hdc, old);
-        DeleteObject(pen);
-        // Kopf
-        let head = CreateSolidBrush(colour_ref(0xF0F0F8));
-        let hy = sh_y - (16.0 * s) as i32;
-        let r = (13.0 * s) as i32;
-        let old_head = SelectObject(hdc, head);
-        Ellipse(hdc, sh_x - r, hy - r, sh_x + r, hy + r);
-        SelectObject(hdc, old_head);
-        DeleteObject(head);
-        RestoreDC(hdc, saved);
-    }
-    /// Wandbild einmal in eine Bitmap rastern. Danach genuegt ein BitBlt,
-    /// statt bei jedem Zeichnen das grosse Bild neu zu skalieren.
+    /// Wandbild einmal in eine Bitmap rastern. Danach genügt ein BitBlt,
+    /// statt bei jedem Zeichnen das große Bild neu zu skalieren.
     #[derive(Clone, Copy)]
     struct BgCache {
         rect: WRect,
@@ -4685,7 +4636,7 @@ mod desk {
 
     static LAYER_BG: Mutex<Vec<BgCache>> = Mutex::new(Vec::new());
 
-    /// 1 Kacheln, 2 zentriert, 3 gestreckt, 4 eingepasst, 5 fuellend, 6 gespannt.
+    /// 1 Kacheln, 2 zentriert, 3 gestreckt, 4 eingepasst, 5 füllend, 6 gespannt.
     static WALL_MODE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(5);
 
     fn reg_str(name: &str) -> String {
@@ -4879,7 +4830,7 @@ mod desk {
             FillRect(dc, &rc, brush);
             DeleteObject(brush);
         }
-        // Die Bitmap bleibt im MemDC ausgewaehlt (sonst kopiert BitBlt Muell).
+        // Die Bitmap bleibt im MemDC ausgewählt (sonst kopiert BitBlt Müll).
         let _ = old;
         Some(BgCache {
             rect,
@@ -4997,7 +4948,7 @@ mod desk {
     }
 
     /// Zeigt beim Ziehen eines Symbols ein Ghost unter dem Mauszeiger und
-    /// markiert die Zielzelle. Ohne diese Rueckmeldung wirkt Drag-and-Drop,
+    /// markiert die Zielzelle. Ohne diese Rückmeldung wirkt Drag-and-Drop,
     /// als passiere nichts.
     unsafe fn draw_layer_drag_ghost(hdc: Hdc, scale: f32) {
         let mode = LAYER_MODE
@@ -5015,7 +4966,7 @@ mod desk {
             } => (from, index, target_box, target_slot),
             _ => return,
         };
-        let (name, path, icon_size) = if let Some(z) = from {
+        let (name, path, icon_size, folder, color) = if let Some(z) = from {
             let g = match LAYER_BOXES.lock() {
                 Ok(g) => g,
                 Err(_) => return,
@@ -5028,7 +4979,13 @@ mod desk {
                 Some(it) => it,
                 None => return,
             };
-            (it.name.clone(), it.path.clone(), b.icon.max(16))
+            (
+                it.name.clone(),
+                it.path.clone(),
+                b.icon.max(16),
+                it.folder,
+                it.color,
+            )
         } else {
             let g = match LAYER_ITEMS.lock() {
                 Ok(g) => g,
@@ -5038,7 +4995,13 @@ mod desk {
                 Some(it) => it,
                 None => return,
             };
-            (it.name.clone(), it.path.clone(), ((44.0 * scale) as i32).max(16))
+            (
+                it.name.clone(),
+                it.path.clone(),
+                ((44.0 * scale) as i32).max(16),
+                it.folder,
+                it.color,
+            )
         };
         let mut p = Point { x: 0, y: 0 };
         GetCursorPos(&mut p);
@@ -5056,7 +5019,9 @@ mod desk {
             70,
         );
         let ic = icon_cached(&path);
-        if ic != 0 {
+        if folder && color != 0 {
+            draw_colored_folder(hdc, ix, iy, icon_size, color);
+        } else if ic != 0 {
             DrawIconEx(hdc, ix, iy, ic, icon_size, icon_size, 0, 0, 3);
         }
         let face = wide("Segoe UI");
@@ -5160,9 +5125,9 @@ mod desk {
             EndPaint(hwnd, ps.as_ptr() as *const c_void);
             return;
         }
-        // Farbschluessel: Alles ausserhalb der Karten ist durchsichtig und
-        // klickdurchlaessig. Der Desktop (Symbole, Wandbild, Rechtsklick-
-        // Menue) bleibt komplett Windows.
+        // Farbschlüssel: Alles außerhalb der Karten ist durchsichtig und
+        // klickdurchlässig. Der Desktop (Symbole, Wandbild, Rechtsklick-
+        // Menü) bleibt komplett Windows.
         let brush = CreateSolidBrush(0x00FF_00FF);
         FillRect(buf_dc, &rc, brush);
         DeleteObject(brush);
@@ -5190,9 +5155,9 @@ mod desk {
             }
         }
         SetViewportOrgEx(buf_dc, 0, 0, std::ptr::null_mut());
-        // BeginPaint beschraenkt den Clip auf den ungueltigen Bereich. Den
-        // Clip entfernen und immer die komplette gepufferte Flaeche kopieren:
-        // so koennen nach Fenster-/Box-Aenderungen keine alten Textreste
+        // BeginPaint beschränkt den Clip auf den ungültigen Bereich. Den
+        // Clip entfernen und immer die komplette gepufferte Fläche kopieren:
+        // so können nach Fenster-/Box-Änderungen keine alten Textreste
         // stehen bleiben.
         SelectClipRgn(hdc, 0);
         BitBlt(hdc, 0, 0, rc.r, rc.b, buf_dc, 0, 0, 0x00CC_0020);
@@ -5231,10 +5196,32 @@ mod desk {
         a.0 < b.0 + b.2 && a.0 + a.2 > b.0 && a.1 < b.1 + b.3 && a.1 + a.3 > b.1
     }
 
+    /// Arbeitsbereich des Monitors unter (x, y) in egui-Punkten. Für die
+    /// Startkorrektur des Einstellungsfensters (DPI, Zweitmonitor).
+    pub fn monitor_work_area_logical(
+        ppp: f32,
+        center_x: f32,
+        center_y: f32,
+    ) -> Option<(f32, f32, f32, f32)> {
+        let (l, t, r, b) = layer_work_area(
+            (center_x * ppp).round() as i32,
+            (center_y * ppp).round() as i32,
+        );
+        if r <= l || b <= t {
+            return None;
+        }
+        Some((
+            l as f32 / ppp,
+            t as f32 / ppp,
+            (r - l) as f32 / ppp,
+            (b - t) as f32 / ppp,
+        ))
+    }
+
     /// Bildschirmkoordinaten der aktuellen Mausnachricht. Das ist
-    /// zuverlaessiger als GetCursorPos, weil es die Position zum Zeitpunkt
+    /// zuverlässiger als GetCursorPos, weil es die Position zum Zeitpunkt
     /// des Klicks/Ziehens liefert und nicht die aktuelle Cursorposition.
-    /// Sichtbare Hoehe einer Box. Eingeklappt ist nur die Titelzeile sichtbar.
+    /// Sichtbare Höhe einer Box. Eingeklappt ist nur die Titelzeile sichtbar.
     fn box_visible_height(b: &LayerBox) -> i32 {
         if b.collapsed {
             b.title_h.max(26)
@@ -5249,7 +5236,7 @@ mod desk {
     }
 
     /// Ist die Titelzeile dieser Box gerade sichtbar?
-    /// title_mode: 0 = immer, 1 = beim Ueberfahren, 2 = nie.
+    /// title_mode: 0 = immer, 1 = beim Überfahren, 2 = nie.
     fn title_visible(b: &LayerBox) -> bool {
         if b.collapsed {
             return true;
@@ -5264,14 +5251,14 @@ mod desk {
 
     /// Oberkante des Symbolrasters innerhalb der Box.
     /// Beim Hover-Titel bleibt das Raster stehen; die Titelzeile legt sich
-    /// als halbtransparentes Band darueber (kein Springen der Symbole).
+    /// als halbtransparentes Band darüber (kein Springen der Symbole).
     fn box_items_top(b: &LayerBox) -> i32 {
         if b.collapsed {
             return 8;
         }
         match b.title_mode {
             // Beim Hover-Titel den Titelplatz immer reservieren, damit die
-            // Symbole beim Ueberfahren nicht springen.
+            // Symbole beim Überfahren nicht springen.
             1 => b.title_h + 8,
             _ => {
                 if title_visible(b) {
@@ -5301,7 +5288,7 @@ mod desk {
         }
     }
 
-    /// Gesamthoehe des Inhalts einer Box (Titel + alle Zeilen).
+    /// Gesamthöhe des Inhalts einer Box (Titel + alle Zeilen).
     fn box_content_height(b: &LayerBox) -> i32 {
         let rows = if b.items.is_empty() {
             0
@@ -5312,13 +5299,13 @@ mod desk {
         b.title_h + 8 + rows * b.cell_h.max(1) + 8
     }
 
-    /// Wirksamer Scroll-Offset, begrenzt auf den tatsaechlichen Ueberhang.
+    /// Wirksamer Scroll-Offset, begrenzt auf den tatsächlichen Überhang.
     fn box_scroll(b: &LayerBox) -> i32 {
         let max = (box_content_height(b) - box_visible_height(b)).max(0);
         layer_scroll_get(b.zone).clamp(0, max)
     }
 
-    /// Invalidiert nur den sichtbaren Bereich einer Box (plus die volle Hoehe,
+    /// Invalidiert nur den sichtbaren Bereich einer Box (plus die volle Höhe,
     /// damit beim Einklappen die alten Symbole sicher verschwinden).
     unsafe fn invalidate_box(hwnd: Hwnd, zone: u64) {
         let (vx, vy) = layer_origin();
@@ -5330,7 +5317,7 @@ mod desk {
                     t: by - vy - 2,
                     r: bx + bw - vx + 2,
                     // Beim Einklappen muss auch der alte ausgeklappte Bereich
-                    // geloescht werden; b.rect.3 bleibt immer die volle Hoehe.
+                    // gelöscht werden; b.rect.3 bleibt immer die volle Höhe.
                     b: by - vy + b.rect.3 + 2,
                 };
                 InvalidateRect(hwnd, &rc, 0);
@@ -5402,9 +5389,9 @@ mod desk {
         }
     }
 
-    /// Reiht die Drop-Aktion fuer ein gezogenes Symbol ein. Wird sowohl beim
+    /// Reiht die Drop-Aktion für ein gezogenes Symbol ein. Wird sowohl beim
     /// normalen WM_LBUTTONUP als auch beim Timer-Fallback benutzt, wenn das
-    /// Loslassen ueber dem transparenten Desktop verloren geht.
+    /// Loslassen über dem transparenten Desktop verloren geht.
     fn queue_icon_drop(from: Option<u64>, index: usize, multi: bool) {
         let (drop_box, drop_slot) = layer_drop_target();
         // Auf einen Ordner in einer Box fallen: Inhalt dorthin verschieben,
@@ -5502,7 +5489,7 @@ mod desk {
 
     /// Zielbox und Zielzelle aus der aktuellen Cursorposition. Wird beim
     /// Loslassen neu berechnet, damit ein Drop auch dann in der richtigen Box
-    /// landet, wenn die letzte Mausbewegung ueber einer Luecke lag.
+    /// landet, wenn die letzte Mausbewegung über einer Lücke lag.
     fn layer_drop_target() -> (Option<u64>, usize) {
         let mut p = Point { x: 0, y: 0 };
         unsafe { GetCursorPos(&mut p) };
@@ -5599,7 +5586,7 @@ mod desk {
     }
 
     /// Aktualisiert den Hover-Zustand und invalidiert nur die betroffenen
-    /// Bereiche. Liefert true, wenn sich etwas geaendert hat.
+    /// Bereiche. Liefert true, wenn sich etwas geändert hat.
     unsafe fn layer_update_hover(hwnd: Hwnd, p: Point) -> bool {
         let mut zone: Option<u64> = None;
         let mut item: Option<(u64, usize)> = None;
@@ -5807,7 +5794,7 @@ mod desk {
             0x0085 => return 0,
             0x0086 => return 1,
             0x02A3 => {
-                // WM_MOUSELEAVE: Hover zuruecksetzen.
+                // WM_MOUSELEAVE: Hover zurücksetzen.
                 LAYER_TRACKING.store(false, Ordering::Relaxed);
                 let old_zone = LAYER_HOVER_ZONE.lock().ok().and_then(|g| *g);
                 let old_desk = LAYER_HOVER_DESK.lock().ok().and_then(|g| *g);
@@ -5850,22 +5837,6 @@ mod desk {
             0x0082 => return 3,
             0x0113 => {
                 // Timer 1: nur Z-Ordnung absichern, nicht neu zeichnen.
-                if wp == 2 {
-                    let scale = layer_scale();
-                    let (vx, vy) = layer_origin();
-                    for (kind, x, y, w, h) in layer_widget_rects(scale) {
-                        if kind == 4 {
-                            let rc = WRect {
-                                l: x - vx,
-                                t: y - vy,
-                                r: x - vx + w,
-                                b: y - vy + h,
-                            };
-                            InvalidateRect(hwnd, &rc, 0);
-                        }
-                    }
-                    return 0;
-                }
                 if let Ok(mut p) = LAYER_POMO.lock() {
                     if p.1 {
                         p.0 -= 1;
@@ -6003,7 +5974,7 @@ mod desk {
                             SetCapture(hwnd);
                             return 0;
                         }
-                        // Titelzeile: Box verschieben. Freie Flaeche: Auswahl
+                        // Titelzeile: Box verschieben. Freie Fläche: Auswahl
                         // per Gummiband aufziehen.
                         if title_visible(&b) && p.y < b.rect.1 + b.title_h.max(26) {
                             if let Ok(mut m) = LAYER_MODE.lock() {
@@ -6189,7 +6160,7 @@ mod desk {
                             let (wl, wt, wr, wb) =
                                 layer_work_area(nx + nw / 2, ny + nh / 2);
                             // Erst die Kanten innerhalb des Arbeitsbereichs
-                            // halten, dann auf Mindestgroesse begrenzen.
+                            // halten, dann auf Mindestgröße begrenzen.
                             if edge & 1 != 0 {
                                 nx = nx.clamp(wl, (x + w - 180).max(wl));
                                 nw = x + w - nx;
@@ -6229,8 +6200,8 @@ mod desk {
                             if !blocked {
                                 layer_set_rect(zone, nx, ny, nw, nh);
                                 changed = true;
-                                // Beim Groessenaendern die ganze Ebene neu
-                                // zeichnen: Beschriftungen und Rahmen koennen
+                                // Beim Größenändern die ganze Ebene neu
+                                // zeichnen: Beschriftungen und Rahmen können
                                 // sonst als Reste stehen bleiben.
                                 unsafe { InvalidateRect(hwnd, std::ptr::null(), 0) };
                                 invalidated = true;
@@ -6257,7 +6228,7 @@ mod desk {
                             let old = LAYER_WIDGETS
                                 .lock()
                                 .ok()
-                                .and_then(|g| g.as_ref().map(|w| w.pos[(kind as usize).min(4)]))
+                                .and_then(|g| g.as_ref().map(|w| w.pos[(kind as usize).min(3)]))
                                 .unwrap_or((nx, ny));
                             let (wl, wt, wr, wb) =
                                 layer_work_area(nx + ww / 2, ny + wh / 2);
@@ -6293,7 +6264,7 @@ mod desk {
                             }
                             if let Ok(mut g) = LAYER_WIDGETS.lock() {
                                 if let Some(w) = g.as_mut() {
-                                    w.pos[(kind as usize).min(4)] = (fx, fy);
+                                    w.pos[(kind as usize).min(3)] = (fx, fy);
                                 }
                             }
                             changed = true;
@@ -6416,7 +6387,7 @@ mod desk {
                     LayerMode::Widget { kind, .. } => {
                         if let Ok(g) = LAYER_WIDGETS.lock() {
                             if let Some(w) = g.as_ref() {
-                                let (x, y) = w.pos[(kind as usize).min(4)];
+                                let (x, y) = w.pos[(kind as usize).min(3)];
                                 if let Ok(mut q) = WIDGET_MOVES.lock() {
                                     q.push((kind, x, y));
                                 }
@@ -6429,7 +6400,7 @@ mod desk {
                     *m = LayerMode::Idle;
                 }
                 // Nach dem Loslassen immer die ganze Ebene neu zeichnen:
-                // damit verschwindet auch der Drag-Ghost, wenn er ausserhalb
+                // damit verschwindet auch der Drag-Ghost, wenn er außerhalb
                 // einer Box auf dem Desktop lag. Double-Buffering verhindert
                 // dabei Flackern.
                 unsafe { InvalidateRect(hwnd, std::ptr::null(), 0) };
@@ -6451,7 +6422,7 @@ mod desk {
                         // Der Chevron ist ein eigener Button: Der erste Klick
                         // hat bereits ein-/ausgeklappt. Ein Doppelklick darf
                         // weder ein zweites Mal umschalten noch die
-                        // konfigurierte Titel-Aktion ausloesen.
+                        // konfigurierte Titel-Aktion auslösen.
                         if layer_chevron_hit(&b, p.x, p.y) {
                             return 0;
                         }
@@ -6486,7 +6457,7 @@ mod desk {
                         return 0;
                     }
                 }
-                // Freies Desktop-Symbol per Doppelklick oeffnen.
+                // Freies Desktop-Symbol per Doppelklick öffnen.
                 if let Some(idx) = layer_icon_at(p.x, p.y) {
                     if let Ok(g) = LAYER_ITEMS.lock() {
                         if let Some(it) = g.get(idx) {
@@ -6514,13 +6485,67 @@ mod desk {
                         };
                         if let Some(b) = b {
                             if let Some(idx) = layer_item_index(&b, p.x, p.y) {
-                                let open = wide("Oeffnen");
-                                let reveal = wide("Speicherort oeffnen");
+                                let open = wide("Öffnen");
+                                let reveal = wide("Speicherort öffnen");
                                 AppendMenuW(menu, 0, 1, open.as_ptr());
                                 AppendMenuW(menu, 0, 2, reveal.as_ptr());
+                                let is_folder = b.items.get(idx).map(|it| it.folder).unwrap_or(false);
+                                if is_folder {
+                                    AppendMenuW(menu, 0x0000_0800, 0, wide("").as_ptr());
+                                    AppendMenuW(menu, 0, 50, wide("Ordner umbenennen...").as_ptr());
+                                    // Farbauswahl als Untermenü; Windows-Menüs
+                                    // können keine Farbquadrate zeigen, daher
+                                    // sprechende Namen. Die aktuelle Farbe ist
+                                    // mit einem Häkchen markiert.
+                                    let current_color =
+                                        b.items.get(idx).map(|it| it.color).unwrap_or(0);
+                                    let color_menu = CreatePopupMenu();
+                                    for (i, (name, _)) in
+                                        crate::model::FOLDER_PALETTE.iter().enumerate()
+                                    {
+                                        let color = crate::model::folder_palette_color(i);
+                                        let flags = if current_color == color {
+                                            0x0000_0008 // MF_CHECKED
+                                        } else {
+                                            0
+                                        };
+                                        AppendMenuW(color_menu, flags, 60 + i, wide(name).as_ptr());
+                                    }
+                                    AppendMenuW(
+                                        color_menu,
+                                        0x0000_0800,
+                                        0,
+                                        wide("").as_ptr(),
+                                    );
+                                    AppendMenuW(
+                                        color_menu,
+                                        if current_color == 0 { 0x0000_0008 } else { 0 },
+                                        69,
+                                        wide("Standardfarbe").as_ptr(),
+                                    );
+                                    AppendMenuW(
+                                        menu,
+                                        0x0010,
+                                        color_menu as usize,
+                                        wide("Farbe").as_ptr(),
+                                    );
+                                    AppendMenuW(
+                                        menu,
+                                        0x0000_0800,
+                                        0,
+                                        wide("").as_ptr(),
+                                    );
+                                    AppendMenuW(
+                                        menu,
+                                        0,
+                                        70,
+                                        wide("Aus Box entfernen (auf den Desktop)").as_ptr(),
+                                    );
+                                }
                                 if selection_contains(b.zone, idx) && selection_len() > 1 {
                                     let label =
                                         wide(&format!("Auswahl entfernen ({})", selection_len()));
+                                    AppendMenuW(menu, 0x0000_0800, 0, wide("").as_ptr());
                                     AppendMenuW(menu, 0, 40, label.as_ptr());
                                 }
                                 SetForegroundWindow(hwnd);
@@ -6547,6 +6572,19 @@ mod desk {
                                     }
                                 } else if cmd == 40 {
                                     mark_remove_selected();
+                                } else if cmd == 50 {
+                                    queue_action(UiAction::RenameItem(b.zone, idx));
+                                } else if (60..60 + crate::model::FOLDER_PALETTE.len() as i32)
+                                    .contains(&cmd)
+                                {
+                                    let color = crate::model::folder_palette_color(
+                                        (cmd - 60) as usize,
+                                    );
+                                    queue_action(UiAction::SetItemColor(b.zone, idx, color));
+                                } else if cmd == 69 {
+                                    queue_action(UiAction::SetItemColor(b.zone, idx, 0));
+                                } else if cmd == 70 {
+                                    queue_action(UiAction::RemoveItem(b.zone, idx));
                                 }
                             } else {
                                 let collapse =
@@ -6561,13 +6599,14 @@ mod desk {
                                 AppendMenuW(sort_menu, 0, 30, wide("Name A-Z").as_ptr());
                                 AppendMenuW(sort_menu, 0, 31, wide("Name Z-A").as_ptr());
                                 AppendMenuW(sort_menu, 0, 32, wide("Typ").as_ptr());
-                                AppendMenuW(sort_menu, 0, 33, wide("Zuletzt geaendert").as_ptr());
+                                AppendMenuW(sort_menu, 0, 33, wide("Zuletzt geändert").as_ptr());
                                 AppendMenuW(sort_menu, 0, 34, wide("Manuell").as_ptr());
                                 AppendMenuW(menu, 0, 10, collapse.as_ptr());
                                 AppendMenuW(menu, 0x0000_0800, 0, wide("").as_ptr());
                                 // MF_POPUP = 0x0010
                                 AppendMenuW(menu, 0x0010, sort_menu as usize, sort_label.as_ptr());
                                 AppendMenuW(menu, 0, 15, empty.as_ptr());
+                                AppendMenuW(menu, 0, 16, wide("Neuer Ordner...").as_ptr());
                                 AppendMenuW(menu, 0x0000_0800, 0, wide("").as_ptr());
                                 AppendMenuW(menu, 0, 11, settings.as_ptr());
                                 AppendMenuW(menu, 0, 12, rename.as_ptr());
@@ -6599,6 +6638,7 @@ mod desk {
                                     13 => queue_action(UiAction::NewBox),
                                     14 => queue_action(UiAction::Delete(b.zone)),
                                     15 => queue_action(UiAction::EmptyBox(b.zone)),
+                                    16 => queue_action(UiAction::NewFolder(b.zone)),
                                     30 | 31 | 32 | 33 | 34 => {
                                         queue_action(UiAction::Sort(b.zone, (cmd as u8 - 29).max(1).min(5)));
                                         invalidate_box(hwnd, b.zone);
@@ -6653,6 +6693,38 @@ mod desk {
                     let (vx, vy) = layer_origin();
                     let p = Point { x: p.x - vx, y: p.y - vy };
                     if let Some(bi) = layer_box_index_at(p.x, p.y) {
+                        // Liegt der Cursor auf einem Ordner in der Box, wandern
+                        // die Dateien direkt hinein statt nur in die Box.
+                        let target = LAYER_BOXES.lock().ok().and_then(|g| {
+                            let b = g.get(bi)?;
+                            let idx = layer_item_index(b, p.x, p.y)?;
+                            let it = b.items.get(idx)?;
+                            let p = std::path::Path::new(&it.path);
+                            if p.is_dir() {
+                                Some(it.path.clone())
+                            } else {
+                                None
+                            }
+                        });
+                        if let Some(folder) = target {
+                            let mut pushed = false;
+                            if let Ok(mut q) = FOLDER_DROPS.lock() {
+                                for path in paths {
+                                    if !path.eq_ignore_ascii_case(&folder) {
+                                        q.push(FolderDrop {
+                                            from_zone: None,
+                                            path,
+                                            target_folder: folder.clone(),
+                                        });
+                                        pushed = true;
+                                    }
+                                }
+                            }
+                            if pushed {
+                                crate::wake_ui();
+                            }
+                            return 0;
+                        }
                         if let Ok(g) = LAYER_BOXES.lock() {
                             if let Some(b) = g.get(bi) {
                                 if let Ok(mut q) = DROPS.lock() {
@@ -6717,7 +6789,7 @@ mod desk {
 
     pub struct ZoneBox {
         pub zone: u64,
-        /// Bildschirmpixel: links, oben, Breite, Hoehe.
+        /// Bildschirmpixel: links, oben, Breite, Höhe.
         pub rect: (i32, i32, i32, i32),
         pub title: String,
         /// `0x00RRGGBB`
@@ -6729,9 +6801,9 @@ mod desk {
         pub icon: i32,
         /// Spalten im Raster.
         pub cols: i32,
-        /// Titelhoehe in physischen Pixeln.
+        /// Titelhöhe in physischen Pixeln.
         pub title_h: i32,
-        /// Zellenhoehe in physischen Pixeln.
+        /// Zellenhöhe in physischen Pixeln.
         pub cell_h: i32,
         pub labels: bool,
         pub show_counts: bool,
@@ -6786,7 +6858,7 @@ mod desk {
         s
     }
 
-    /// Gleicht die Kindfenster mit den Zonen ab. `false` = kein Empfaenger.
+    /// Gleicht die Kindfenster mit den Zonen ab. `false` = kein Empfänger.
     pub fn sync(wins: &mut Vec<Win>, boxes: &[ZoneBox]) -> bool {
         ensure_class();
 
@@ -6900,7 +6972,7 @@ mod desk {
         ok
     }
 
-    /// Alle Kindfenster wieder abraeumen (Desktop so verlassen, wie er war).
+    /// Alle Kindfenster wieder abräumen (Desktop so verlassen, wie er war).
     pub fn hide_all(wins: &mut Vec<Win>) {
         for w in wins.drain(..) {
             unsafe { DestroyWindow(w.hwnd) };
@@ -6973,7 +7045,7 @@ mod desk {
         }
     }
 
-    /// Tray: Boxen ausblenden -> echte Symbole zurueckholen.
+    /// Tray: Boxen ausblenden -> echte Symbole zurückholen.
     pub fn show_icons() {
         set_desktop_icons_visible(true);
     }
@@ -6989,7 +7061,7 @@ mod desk {
 
 #[cfg(not(windows))]
 mod desk {
-    /// Platzhalter: der Desktop-Empfaenger ist eine Windows-Sache.
+    /// Platzhalter: der Desktop-Empfänger ist eine Windows-Sache.
     #[allow(dead_code)]
     pub struct Win {
         pub zone: u64,
@@ -7005,6 +7077,10 @@ mod desk {
     pub struct DeskItem {
         pub name: String,
         pub path: String,
+        /// Ordner erhalten in der Box ein eigenes, färbbares Symbol.
+        pub folder: bool,
+        /// `0x00RRGGBB`; 0 = System-Symbol des Explorers.
+        pub color: u32,
     }
 
     pub struct ZoneBox {
@@ -7087,7 +7163,7 @@ fn single_instance() -> bool {
     extern "system" {
         fn MessageBoxW(hwnd: isize, text: *const u16, title: *const u16, flags: u32) -> i32;
     }
-    // Prueft den neuen und den alten Mutex: So wird auch eine noch laufende
+    // Prüft den neuen und den alten Mutex: So wird auch eine noch laufende
     // alte Version erkannt, bevor der Datenordner migriert wird.
     let held = |name: &str| {
         let name: Vec<u16> = std::ffi::OsStr::new(name)
@@ -7099,7 +7175,7 @@ fn single_instance() -> bool {
     };
     if held("EasyDesk_SingleInstance") || held("iEasyDesk_SingleInstance") {
         let text: Vec<u16> =
-            "EasyDesk laeuft bereits.\n\nBitte die laufende Instanz im Tray-Menue (oder \
+            "EasyDesk läuft bereits.\n\nBitte die laufende Instanz im Tray-Menü (oder \
              Task-Manager) beenden und diese EXE erneut starten."
                 .encode_utf16()
                 .chain(std::iter::once(0))
@@ -7120,9 +7196,9 @@ fn single_instance() -> bool {
     true
 }
 
-/// Sucht ein Fenster einer anderen laufenden EasyDesk-Instanz. Faengt den
+/// Sucht ein Fenster einer anderen laufenden EasyDesk-Instanz. Fängt den
 /// Fall ab, dass der Mutex (z. B. nach einem Absturz oder Update) nicht greift:
-/// zwei Instanzen wuerden ihre Boxen uebereinander zeichnen und flackern.
+/// zwei Instanzen würden ihre Boxen übereinander zeichnen und flackern.
 #[cfg(target_os = "windows")]
 fn other_instance() -> Option<isize> {
     use std::sync::atomic::{AtomicIsize, Ordering};
@@ -7187,6 +7263,103 @@ fn other_instance() -> Option<isize> {
     None
 }
 
+// ---------------------------------------------------------------------------
+// Fensterstart: mittig im Arbeitsbereich, nie unter den Bildschirmrand
+// ---------------------------------------------------------------------------
+
+const WINDOW_DEFAULT_W: f32 = 1100.0;
+const WINDOW_DEFAULT_H: f32 = 760.0;
+const WINDOW_MIN_W: f32 = 560.0;
+const WINDOW_MIN_H: f32 = 400.0;
+/// Sicherheitsabstand zum Arbeitsbereich (Taskleiste, Fensterrahmen).
+const WINDOW_MARGIN: f32 = 12.0;
+/// Konservative Schätzung für den nativen Rahmen in logischen Punkten.
+const WINDOW_FRAME_W_ESTIMATE: f32 = 16.0;
+const WINDOW_FRAME_H_ESTIMATE: f32 = 48.0;
+
+/// Startgröße und -position des Einstellungsfensters. Der Wert wird aus dem
+/// Arbeitsbereich des Primärmonitors und der System-DPI berechnet, damit das
+/// Fenster bei 100–250 % Skalierung vollständig sichtbar und zentriert ist.
+#[cfg(windows)]
+fn initial_window_placement() -> Option<(f32, f32, f32, f32)> {
+    use std::ffi::c_void;
+
+    #[repr(C)]
+    struct WRect {
+        l: i32,
+        t: i32,
+        r: i32,
+        b: i32,
+    }
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn SystemParametersInfoW(
+            action: u32,
+            param: u32,
+            data: *mut c_void,
+            winini: u32,
+        ) -> i32;
+        fn GetDpiForSystem() -> u32;
+    }
+
+    let mut work = WRect {
+        l: 0,
+        t: 0,
+        r: 0,
+        b: 0,
+    };
+    const SPI_GETWORKAREA: u32 = 0x0030;
+    let ok = unsafe {
+        SystemParametersInfoW(
+            SPI_GETWORKAREA,
+            0,
+            &mut work as *mut WRect as *mut c_void,
+            0,
+        )
+    };
+    if ok == 0 {
+        return None;
+    }
+    let dpi = unsafe { GetDpiForSystem() };
+    let ppp = if dpi == 0 { 1.0 } else { dpi as f32 / 96.0 };
+    let work_w = ((work.r - work.l) as f32 / ppp).max(WINDOW_MIN_W);
+    let work_h = ((work.b - work.t) as f32 / ppp).max(WINDOW_MIN_H);
+    let work_x = work.l as f32 / ppp;
+    let work_y = work.t as f32 / ppp;
+    let avail_w = (work_w - WINDOW_MARGIN * 2.0).max(WINDOW_MIN_W);
+    let avail_h = (work_h - WINDOW_MARGIN * 2.0).max(WINDOW_MIN_H);
+    let inner_w = WINDOW_DEFAULT_W
+        .min((avail_w - WINDOW_FRAME_W_ESTIMATE).max(WINDOW_MIN_W))
+        .max(WINDOW_MIN_W);
+    let inner_h = WINDOW_DEFAULT_H
+        .min((avail_h - WINDOW_FRAME_H_ESTIMATE).max(WINDOW_MIN_H))
+        .max(WINDOW_MIN_H);
+    let outer_w = inner_w + WINDOW_FRAME_W_ESTIMATE;
+    let outer_h = inner_h + WINDOW_FRAME_H_ESTIMATE;
+    let x = work_x + (work_w - outer_w) / 2.0;
+    let y = work_y + (work_h - outer_h) / 2.0;
+    Some((x, y, inner_w, inner_h))
+}
+
+#[cfg(not(windows))]
+fn initial_window_placement() -> Option<(f32, f32, f32, f32)> {
+    None
+}
+
+/// Arbeitsbereich des Monitors, auf dem das Fenster tatsächlich liegt, in
+/// egui-Punkten. Wird im ersten Frame zur Korrektur von Multi-Monitor- und
+/// DPI-Wechseln benutzt.
+#[cfg(windows)]
+fn monitor_work_area_logical(ppp: f32, center: egui::Pos2) -> Option<(f32, f32, f32, f32)> {
+    crate::desk::monitor_work_area_logical(ppp, center.x, center.y)
+}
+
+#[cfg(not(windows))]
+fn monitor_work_area_logical(_ppp: f32, _center: egui::Pos2) -> Option<(f32, f32, f32, f32)> {
+    None
+}
+
 fn main() -> eframe::Result<()> {
     if apply_update_if_requested() {
         return Ok(());
@@ -7227,9 +7400,14 @@ fn main() -> eframe::Result<()> {
     }
 
     let mut vp = egui::ViewportBuilder::default()
-        .with_inner_size([1100.0, 760.0])
-        .with_min_inner_size([560.0, 400.0])
+        .with_inner_size([WINDOW_DEFAULT_W, WINDOW_DEFAULT_H])
+        .with_min_inner_size([WINDOW_MIN_W, WINDOW_MIN_H])
         .with_title("EasyDesk");
+    if let Some((x, y, w, h)) = initial_window_placement() {
+        vp = vp
+            .with_position(egui::pos2(x, y))
+            .with_inner_size(egui::vec2(w, h));
+    }
     if shot.is_some() {
         vp = vp.with_active(false);
         #[cfg(target_os = "windows")]
@@ -7240,9 +7418,9 @@ fn main() -> eframe::Result<()> {
 
     let options = eframe::NativeOptions {
         viewport: vp,
-        // Fenstergroesse/-position nicht merken: das geparkte 1x1-Fenster
-        // wuerde sonst beim naechsten Start die DPI-Erkennung und damit die
-        // Boxgroessen verfaelschen.
+        // Fenstergröße/-position nicht merken: das geparkte 1x1-Fenster
+        // würde sonst beim nächsten Start die DPI-Erkennung und damit die
+        // Boxgrößen verfälschen.
         persist_window: false,
         ..Default::default()
     };
@@ -7286,7 +7464,7 @@ fn save_png(path: &str, img: &egui::ColorImage) -> std::io::Result<()> {
 }
 
 #[cfg(target_os = "windows")]
-/// Zeigt eine Datei im Explorer; bei Ordnern wird der Ordner geoeffnet.
+/// Zeigt eine Datei im Explorer; bei Ordnern wird der Ordner geöffnet.
 fn reveal_in_explorer(path: &str) {
     let p = std::path::Path::new(path);
     let arg = if p.is_dir() || !p.exists() {
@@ -7325,7 +7503,7 @@ fn open_path(p: &str) -> bool {
             1,
         )
     } > 32;
-    // ShellExecute kann bei kaputten Zuordnungen scheitern; explorer oeffnet
+    // ShellExecute kann bei kaputten Zuordnungen scheitern; explorer öffnet
     // Dateien und Ordner ebenfalls und ist hier der letzte Ausweg.
     if !ok {
         let _ = std::process::Command::new("explorer").arg(p).spawn();
@@ -7476,6 +7654,28 @@ fn set_wallpaper(_path: &str) -> bool {
     false
 }
 
+/// Lädt eine Vorschau des Hintergrundbilds für die Egui-Seite. Die Datei
+/// wird auf höchstens 720x450 Pixel verkleinert, damit die Oberfläche auch
+/// bei grossen Wallpapern flüssig bleibt.
+fn load_wallpaper_preview(path: &str) -> Result<egui::ColorImage, String> {
+    let p = Path::new(path);
+    if !p.is_file() {
+        return Err("Bilddatei nicht gefunden.".to_string());
+    }
+    let size = std::fs::metadata(p).map(|m| m.len()).unwrap_or(0);
+    if size > 64 * 1024 * 1024 {
+        return Err("Bild ist für die Vorschau zu groß (max. 64 MB).".to_string());
+    }
+    let image = image::open(p).map_err(|e| format!("Vorschau nicht lesbar: {e}"))?;
+    let thumb = image.thumbnail(720, 450);
+    let rgba = thumb.to_rgba8();
+    let (w, h) = rgba.dimensions();
+    Ok(egui::ColorImage::from_rgba_unmultiplied(
+        [w as usize, h as usize],
+        rgba.as_raw(),
+    ))
+}
+
 #[cfg(target_os = "windows")]
 fn set_autostart(enabled: bool) -> std::io::Result<()> {
     use std::os::windows::process::CommandExt;
@@ -7534,7 +7734,7 @@ fn set_autostart(enabled: bool) -> std::io::Result<()> {
 fn set_autostart(_enabled: bool) -> std::io::Result<()> {
     Err(std::io::Error::new(
         std::io::ErrorKind::Unsupported,
-        "Autostart ist nur unter Windows verfuegbar",
+        "Autostart ist nur unter Windows verfügbar",
     ))
 }
 
@@ -7631,11 +7831,11 @@ fn category_for(it: &Item) -> &'static str {
     }
 }
 
-/// Grobe, aber nachvollziehbare Gruppierung fuer "Desktop organisieren".
+/// Grobe, aber nachvollziehbare Gruppierung für "Desktop organisieren".
 /// Bewusst regelbasiert: Das klappt auch ohne Modell und ist reproduzierbar.
 fn shortcut_group(name: &str) -> &'static str {
     let n = name.to_lowercase();
-    // Buero zuerst, damit "PDF24 Launcher" nicht als Spiel endet.
+    // Büro zuerst, damit "PDF24 Launcher" nicht als Spiel endet.
     if [
         "word", "excel", "powerpoint", "onenote", "acrobat", "pdf", "deepl", "libreoffice",
         "office", "obsidian", "notion", "evernote", "rechnung", "dokument",
@@ -7643,7 +7843,7 @@ fn shortcut_group(name: &str) -> &'static str {
     .iter()
     .any(|k| n.contains(k))
     {
-        return "Buero";
+        return "Büro";
     }
     if [
         "teamviewer", "anydesk", "remote", "vpn", "backup", "antivirus", "defender", "anyburn",
@@ -7719,7 +7919,7 @@ fn smart_desktop_groups_for(
     let mut category: Vec<(String, Vec<String>)> = Vec::new();
     for it in desk {
         // Explizite Regeln und Namenstreffer haben Vorrang. Die breite
-        // Kategorie-Zuordnung wuerde sonst z. B. eine vorhandene Box
+        // Kategorie-Zuordnung würde sonst z. B. eine vorhandene Box
         // "Programme" alle Shortcuts einsammeln lassen.
         let suggested = suggest_zone_for(it, ws);
         let explicit = suggested
@@ -7739,8 +7939,8 @@ fn smart_desktop_groups_for(
             );
         }
     }
-    // Einzelne Kategorien wuerden viele winzige Boxen erzeugen. Sie landen
-    // gesammelt in "Sonstiges"; groessere Kategorien bleiben eigenstaendig.
+    // Einzelne Kategorien würden viele winzige Boxen erzeugen. Sie landen
+    // gesammelt in "Sonstiges"; größere Kategorien bleiben eigenständig.
     let mut singles: Vec<String> = Vec::new();
     for (title, paths) in category {
         let has_target = ws
@@ -7858,8 +8058,150 @@ struct CtxMenu {
     item: Option<(u64, usize)>,
 }
 
+/// Aktionen aus der Ordnerverwaltung auf der Boxen-Seite.
+enum FolderUiAction {
+    New,
+    Open(String),
+    Rename(usize),
+    Remove(usize),
+    Color(usize, u32),
+}
+
+/// Farbpunkt eines Ordners. Ein Klick wechselt zyklisch durch die Palette;
+/// die ausführliche Auswahl steht im Menü "Farbe" bereit.
+fn folder_color_dot(
+    ui: &mut egui::Ui,
+    idx: usize,
+    color: u32,
+    action: &mut Option<FolderUiAction>,
+) {
+    let current = if color == 0 {
+        parse_color("#D9A441", 0)
+    } else {
+        color
+    };
+    let (r, g, b) = color_rgb(current);
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), Sense::click());
+    ui.painter()
+        .circle_filled(rect.center(), 8.0, Color32::from_rgb(r, g, b));
+    if color == 0 {
+        ui.painter().circle_stroke(
+            rect.center(),
+            8.0,
+            Stroke::new(1.0_f32, TEXT_DIM),
+        );
+    }
+    let resp = resp.on_hover_text("Farbe wechseln");
+    if resp.clicked() {
+        let next = if color == 0 {
+            folder_palette_color(0)
+        } else {
+            let pos = FOLDER_PALETTE
+                .iter()
+                .position(|(_, v)| parse_color(v, 0) == color);
+            match pos {
+                Some(i) if i + 1 < FOLDER_PALETTE.len() => folder_palette_color(i + 1),
+                _ => 0,
+            }
+        };
+        *action = Some(FolderUiAction::Color(idx, next));
+    }
+}
+
+/// Farbauswahl im Dropdown. Die Farben sind zusätzlich benannt, damit die
+/// Auswahl nicht allein von der Farbwahrnehmung abhängt.
+fn folder_color_menu(
+    ui: &mut egui::Ui,
+    idx: usize,
+    action: &mut Option<FolderUiAction>,
+) {
+    ui.horizontal_wrapped(|ui| {
+        for (i, (label, value)) in FOLDER_PALETTE.iter().enumerate() {
+            let rgb = parse_color(value, 0);
+            let (rr, gg, bb) = color_rgb(rgb);
+            let (rect, resp) =
+                ui.allocate_exact_size(egui::vec2(20.0, 20.0), Sense::click());
+            ui.painter().rect_filled(
+                rect,
+                Rounding::same(4.0),
+                Color32::from_rgb(rr, gg, bb),
+            );
+            if resp.on_hover_text(*label).clicked() {
+                *action = Some(FolderUiAction::Color(idx, folder_palette_color(i)));
+                ui.close_menu();
+            }
+        }
+    });
+    if ui.button("Standardfarbe (System-Symbol)").clicked() {
+        *action = Some(FolderUiAction::Color(idx, 0));
+        ui.close_menu();
+    }
+}
+
+/// Eine Zeile der Ordnerverwaltung. In der breiten Ansicht sind Name und
+/// Aktionen festen Spalten zugeordnet, damit die Liste ruhig und vergleichbar
+/// bleibt; in der schmalen Ansicht bricht die Zeile um.
+fn folder_manager_row(
+    ui: &mut egui::Ui,
+    idx: usize,
+    name: &str,
+    path: &str,
+    color: u32,
+    wide: bool,
+    action: &mut Option<FolderUiAction>,
+) {
+    folder_color_dot(ui, idx, color, action);
+    let label = egui::Label::new(
+        egui::RichText::new(ellipsize(name, 30))
+            .size(12.0)
+            .color(TEXT),
+    )
+    .truncate(true);
+    if wide {
+        let (rect, resp) = ui.allocate_exact_size(egui::vec2(180.0, 18.0), Sense::hover());
+        ui.painter().text(
+            egui::pos2(rect.left(), rect.center().y),
+            Align2::LEFT_CENTER,
+            ellipsize(name, 28),
+            FontId::proportional(12.0),
+            TEXT,
+        );
+        resp.on_hover_text(path);
+        if ui.button("Öffnen").clicked() {
+            *action = Some(FolderUiAction::Open(path.to_string()));
+        }
+        if ui.button("Umbenennen").clicked() {
+            *action = Some(FolderUiAction::Rename(idx));
+        }
+        ui.menu_button("Farbe", |ui| folder_color_menu(ui, idx, action));
+        if ui
+            .button("Entfernen")
+            .on_hover_text("Verschiebt den Ordner samt Inhalt auf den Desktop; nichts wird gelöscht.")
+            .clicked()
+        {
+            *action = Some(FolderUiAction::Remove(idx));
+        }
+    } else {
+        ui.add(label).on_hover_text(path);
+        if ui.small_button("Öffnen").clicked() {
+            *action = Some(FolderUiAction::Open(path.to_string()));
+        }
+        if ui.small_button("Umbenennen").clicked() {
+            *action = Some(FolderUiAction::Rename(idx));
+        }
+        ui.menu_button("Farbe", |ui| folder_color_menu(ui, idx, action));
+        if ui
+            .small_button("Entfernen")
+            .on_hover_text("Verschiebt den Ordner samt Inhalt auf den Desktop; nichts wird gelöscht.")
+            .clicked()
+        {
+            *action = Some(FolderUiAction::Remove(idx));
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
-// Aufraeum-Assistent
+// Aufräum-Assistent
 // ---------------------------------------------------------------------------
 
 #[derive(Clone)]
@@ -7890,13 +8232,13 @@ struct CleanupSuggestion {
 }
 
 // ---------------------------------------------------------------------------
-// Duplikatsuche ueber ganze Laufwerke
+// Duplikatsuche über ganze Laufwerke
 // ---------------------------------------------------------------------------
 
 #[derive(Clone)]
 struct DriveChoice {
     root: String,
-    /// Beschriftung inkl. Volumename und Groesse, z. B.
+    /// Beschriftung inkl. Volumename und Größe, z. B.
     /// `C: (System, 1,2 TB frei von 2,0 TB)`.
     label: String,
     is_fixed: bool,
@@ -7914,10 +8256,10 @@ struct DriveDupFile {
 #[derive(Clone)]
 struct DriveDupGroup {
     size: u64,
-    /// Vollstaendig gehasht (kleine Dateien) statt nur Kopf/Ende.
+    /// Vollständig gehasht (kleine Dateien) statt nur Kopf/Ende.
     exact: bool,
     files: Vec<DriveDupFile>,
-    /// Index der Datei, die nicht verschoben/geloescht wird.
+    /// Index der Datei, die nicht verschoben/gelöscht wird.
     keep: usize,
 }
 
@@ -7950,11 +8292,11 @@ struct DriveScanProgress {
 #[derive(Clone)]
 struct DriveMovePlan {
     keep_path: String,
-    /// Anzeigename der behaltenen Datei (fuer den Gruppenordner).
+    /// Anzeigename der behaltenen Datei (für den Gruppenordner).
     name: String,
     category: String,
     size: u64,
-    /// Alle Dateien dieser Gruppe ausser der behaltenen.
+    /// Alle Dateien dieser Gruppe außer der behaltenen.
     files: Vec<String>,
 }
 
@@ -7965,7 +8307,7 @@ enum DriveDupAction {
 }
 
 // ---------------------------------------------------------------------------
-// GitHub-Updatepruefung
+// GitHub-Updateprüfung
 // ---------------------------------------------------------------------------
 
 const UPDATE_REPO: &str = "mlnc21/EasyDesk";
@@ -8018,7 +8360,7 @@ struct DriveMoveReport {
     /// Quellpfade, die erfolgreich verschoben oder recycelt wurden.
     done_paths: Vec<String>,
     failures: Vec<String>,
-    /// Sicherungsordner der Aktion (enthaelt manifest.json/-jsonl).
+    /// Sicherungsordner der Aktion (enthält manifest.json/-jsonl).
     backup_dir: String,
     backed_up: usize,
     backup_bytes: u64,
@@ -8125,7 +8467,7 @@ fn sort_key_for(text: &str) -> Option<u8> {
         "name" | "name a-z" | "a-z" | "alphabetisch" => Some(1),
         "name z-a" | "z-a" => Some(5),
         "typ" | "type" | "dateityp" => Some(2),
-        "datum" | "zuletzt geaendert" | "zuletzt geändert" | "geaendert" | "geändert"
+        "datum" | "zuletzt geändert" | "zuletzt geaendert" | "geändert" | "geaendert"
         | "date" => Some(3),
         "manuell" | "manual" => Some(0),
         _ => None,
@@ -8172,16 +8514,21 @@ fn parse_builtin_command(
     let lower = s.to_lowercase();
     if matches!(lower.as_str(), "hilfe" | "help" | "?" | "befehle") {
         return Ok(CommandPlan {
-            description: "Befehlsuebersicht".to_string(),
+            description: "Befehlsübersicht".to_string(),
             actions: vec![PaletteAction::Help],
         });
     }
     if matches!(
         lower.as_str(),
-        "raeume auf" | "aufraeumen" | "aufräumen" | "aufraeumen oeffnen"
+        "räume auf"
+            | "raeume auf"
+            | "aufräumen"
+            | "aufraeumen"
+            | "aufräumen öffnen"
+            | "aufraeumen oeffnen"
     ) {
         return Ok(CommandPlan {
-            description: "Aufraeum-Assistent oeffnen".to_string(),
+            description: "Aufräum-Assistent öffnen".to_string(),
             actions: vec![PaletteAction::OpenCleanup],
         });
     }
@@ -8190,10 +8537,10 @@ fn parse_builtin_command(
         || (lower.contains("desktop")
             && (lower.contains("sortiere")
                 || lower.contains("organisiere")
-                || lower.contains("aufraeumen")
                 || lower.contains("aufräumen")
-                || lower.contains("raeume")
-                || lower.contains("räume")))
+                || lower.contains("aufraeumen")
+                || lower.contains("räume")
+                || lower.contains("raeume")))
         || (lower.contains("symbole") && lower.contains("sortiere"));
     if wants_desktop_auto {
         return Ok(CommandPlan {
@@ -8206,16 +8553,20 @@ fn parse_builtin_command(
         "ki" | "ki einstellungen" | "ki-assistent" | "assistent einstellen"
     ) {
         return Ok(CommandPlan {
-            description: "KI-Einstellungen oeffnen".to_string(),
+            description: "KI-Einstellungen öffnen".to_string(),
             actions: vec![PaletteAction::OpenAi],
         });
     }
     if matches!(
         lower.as_str(),
-        "ordne boxen an" | "boxen anordnen" | "ordne alles an" | "aufraeumen anordnen"
+        "ordne boxen an"
+            | "boxen anordnen"
+            | "ordne alles an"
+            | "aufräumen anordnen"
+            | "aufraeumen anordnen"
     ) {
         return Ok(CommandPlan {
-            description: "Boxen ueberlappungsfrei anordnen".to_string(),
+            description: "Boxen überlappungsfrei anordnen".to_string(),
             actions: vec![PaletteAction::Arrange],
         });
     }
@@ -8262,7 +8613,7 @@ fn parse_builtin_command(
     if let Some(rest) = strip_ci(s, "erstelle box ").or_else(|| strip_ci(s, "neue box ")) {
         let name = rest.trim();
         if name.is_empty() {
-            return Err("Wie soll die neue Box heissen?".to_string());
+            return Err("Wie soll die neue Box heißen?".to_string());
         }
         return Ok(CommandPlan {
             description: format!("Box \u{201E}{name}\u{201C} anlegen"),
@@ -8398,7 +8749,7 @@ fn parse_ai_plan(
     desk: &[Item],
 ) -> Result<CommandPlan, String> {
     let text = content.trim();
-    // Manche Modelle legen den JSON-Block trotzdem in ```-Zaeune.
+    // Manche Modelle legen den JSON-Block trotzdem in ```-Zäune.
     let text = text
         .strip_prefix("```json")
         .or_else(|| text.strip_prefix("```"))
@@ -8407,7 +8758,7 @@ fn parse_ai_plan(
         .trim_end_matches("```")
         .trim();
     let parsed: AiPlan = serde_json::from_str(text)
-        .map_err(|e| format!("Antwort des Modells ist kein gueltiges JSON: {e}"))?;
+        .map_err(|e| format!("Antwort des Modells ist kein gültiges JSON: {e}"))?;
     let mut actions: Vec<PaletteAction> = Vec::new();
     for a in parsed.actions {
         let zone_name = &a.box_name;
@@ -8450,9 +8801,9 @@ fn parse_ai_plan(
             }
             "open_cleanup" => PaletteAction::OpenCleanup,
             "open_ai" => PaletteAction::OpenAi,
-            // Bewusst nur die Absicht uebernehmen: Die App gruppiert alle
+            // Bewusst nur die Absicht übernehmen: Die App gruppiert alle
             // Desktop-Symbole deterministisch, statt einem kleinen Modell
-            // unvollstaendige Item-Listen abzuverlangen.
+            // unvollständige Item-Listen abzuverlangen.
             "auto_organize" => PaletteAction::AutoOrganize { groups: Vec::new() },
             "arrange" => PaletteAction::Arrange,
             "move_item" => {
@@ -8468,7 +8819,7 @@ fn parse_ai_plan(
         actions.push(action);
     }
     if actions.is_empty() {
-        return Err("Das Modell hat keine ausfuehrbare Aktion geliefert.".to_string());
+        return Err("Das Modell hat keine ausführbare Aktion geliefert.".to_string());
     }
     let description = if parsed.summary.trim().is_empty() {
         "Vorschlag des lokalen Modells".to_string()
@@ -8494,21 +8845,21 @@ fn ai_system_prompt(ws: &Workspace, desk: &[Item]) -> String {
         .collect();
     format!(
         "Du bist der Befehlsparser von EasyDesk, einem Desktop-Organizer. \
-         Uebersetze den Befehl des Nutzers in eine JSON-Aktion. Antworte NUR mit JSON, \
-         ohne Markdown und ohne Erklaerung. Schema:\n\
+         Übersetze den Befehl des Nutzers in eine JSON-Aktion. Antworte NUR mit JSON, \
+         ohne Markdown und ohne Erklärung. Schema:\n\
          {{\"summary\":\"kurze Beschreibung\",\"actions\":[{{\"type\":\"sort_zone\",\"box\":\"Name\",\"key\":\"name\"}}]}}\n\
          Erlaubte Typen: search (query), document_search (query), sort_zone (box, key = name|name z-a|typ|datum|manuell), \
          toggle_zone (box), show_zone (box), create_box (name), rename_zone (box, name), \
          open_cleanup, open_ai, auto_organize, arrange, move_item (item, box).\n\
          Beispiele:\n\
          - \"sortiere Spiele nach Name\" -> {{\"summary\":\"Spiele sortieren\",\"actions\":[{{\"type\":\"sort_zone\",\"box\":\"Spiele\",\"key\":\"name\"}}]}}\n\
-         - \"mach eine Box fuer Rechnungen\" -> {{\"summary\":\"Box anlegen\",\"actions\":[{{\"type\":\"create_box\",\"name\":\"Rechnungen\"}}]}}\n\
+         - \"mach eine Box für Rechnungen\" -> {{\"summary\":\"Box anlegen\",\"actions\":[{{\"type\":\"create_box\",\"name\":\"Rechnungen\"}}]}}\n\
          - \"finde Unterlagen zur Steuer\" -> {{\"summary\":\"Dokumente suchen\",\"actions\":[{{\"type\":\"document_search\",\"query\":\"Steuer\"}}]}}\n\
          - \"erstelle jetzt sinnvolle Boxen und sortiere meinen Desktop\" -> {{\"summary\":\"Desktop organisieren\",\"actions\":[{{\"type\":\"auto_organize\"}}]}}\n\
          - \"wie ist das Wetter\" -> {{\"summary\":\"\",\"actions\":[]}}\n\
-         Fuer breite Aufraeum-/Sortierbefehle nutze auto_organize ohne groups; die App \
+         Für breite Aufräum-/Sortierbefehle nutze auto_organize ohne groups; die App \
          erstellt dann selbst Kategorien und verschiebt die nicht zugeordneten \
-         Desktop-Symbole. Erfinde dafuer keine einzelnen Dateiaktionen.\n\
+         Desktop-Symbole. Erfinde dafür keine einzelnen Dateiaktionen.\n\
          Vorhandene Boxen: {}.\n\
          Nicht zugeordnete Desktop-Symbole (Auszug): {}.\n\
          Erfinde keine Boxen und keine Dateien. Wenn der Befehl unklar ist, liefere eine leere actions-Liste.",
@@ -8528,18 +8879,18 @@ fn ai_system_prompt(ws: &Workspace, desk: &[Item]) -> String {
 fn http_url_parts(url: &str) -> Result<(String, u16, String), String> {
     let rest = url
         .strip_prefix("http://")
-        .ok_or_else(|| "Nur http:// zu einem lokalen Ollama-Server wird unterstuetzt.".to_string())?;
+        .ok_or_else(|| "Nur http:// zu einem lokalen Ollama-Server wird unterstützt.".to_string())?;
     let (authority, path) = match rest.split_once('/') {
         Some((a, p)) => (a, format!("/{p}")),
         None => (rest, "/".to_string()),
     };
     if authority.is_empty() {
-        return Err("Der Endpunkt enthaelt keinen Host.".to_string());
+        return Err("Der Endpunkt enthält keinen Host.".to_string());
     }
     let (host, port) = if let Some(rest) = authority.strip_prefix('[') {
         let end = rest
             .find(']')
-            .ok_or_else(|| "Ungueltige IPv6-Adresse im Endpunkt.".to_string())?;
+            .ok_or_else(|| "Ungültige IPv6-Adresse im Endpunkt.".to_string())?;
         let host = &rest[..end];
         let rest = &rest[end + 1..];
         let port = rest
@@ -8574,9 +8925,9 @@ fn http_post_json(url: &str, body: &str) -> Result<String, String> {
     let addr = authority.clone();
     let sock = addr
         .to_socket_addrs()
-        .map_err(|e| format!("Endpunkt nicht aufloesbar: {e}"))?
+        .map_err(|e| format!("Endpunkt nicht auflösbar: {e}"))?
         .next()
-        .ok_or_else(|| "Endpunkt nicht aufloesbar.".to_string())?;
+        .ok_or_else(|| "Endpunkt nicht auflösbar.".to_string())?;
     let mut stream = std::net::TcpStream::connect_timeout(
         &sock,
         std::time::Duration::from_secs(3),
@@ -8604,7 +8955,7 @@ fn http_post_json(url: &str, body: &str) -> Result<String, String> {
             Ok(n) => {
                 raw.extend_from_slice(&buf[..n]);
                 if raw.len() > 8 * 1024 * 1024 {
-                    return Err("Antwort des Modells ist zu gross.".to_string());
+                    return Err("Antwort des Modells ist zu groß.".to_string());
                 }
             }
             Err(e)
@@ -8619,7 +8970,7 @@ fn http_post_json(url: &str, body: &str) -> Result<String, String> {
     let split = raw
         .windows(4)
         .position(|w| w == b"\r\n\r\n")
-        .ok_or_else(|| "Ungueltige HTTP-Antwort von Ollama.".to_string())?;
+        .ok_or_else(|| "Ungültige HTTP-Antwort von Ollama.".to_string())?;
     let headers = String::from_utf8_lossy(&raw[..split]).to_string();
     let mut body = raw[split + 4..].to_vec();
     let status_ok = headers
@@ -8657,13 +9008,13 @@ fn dechunk_body(raw: &[u8]) -> Result<Vec<u8>, String> {
             .ok_or_else(|| "Chunked-Antwort ohne Zeilenende.".to_string())?;
         let line = String::from_utf8_lossy(&raw[pos..pos + line_end]);
         let size = usize::from_str_radix(line.split(';').next().unwrap_or("").trim(), 16)
-            .map_err(|_| "Ungueltige Chunk-Groesse.".to_string())?;
+            .map_err(|_| "Ungültige Chunk-Größe.".to_string())?;
         pos += line_end + 2;
         if size == 0 {
             break;
         }
         if pos + size > raw.len() {
-            return Err("Chunked-Antwort ist unvollstaendig.".to_string());
+            return Err("Chunked-Antwort ist unvollständig.".to_string());
         }
         out.extend_from_slice(&raw[pos..pos + size]);
         pos += size + 2;
@@ -8674,7 +9025,7 @@ fn dechunk_body(raw: &[u8]) -> Result<Vec<u8>, String> {
 fn run_ollama_chat(endpoint: &str, model: &str, system: &str, user: &str) -> Result<String, String> {
     if model.to_lowercase().contains("cloud") {
         return Err(
-            "Cloud-Modelle sind nicht erlaubt. Bitte ein lokales Modell waehlen."
+            "Cloud-Modelle sind nicht erlaubt. Bitte ein lokales Modell wählen."
                 .to_string(),
         );
     }
@@ -8698,11 +9049,11 @@ fn run_ollama_chat(endpoint: &str, model: &str, system: &str, user: &str) -> Res
         .and_then(|m| m.get("content"))
         .and_then(|c| c.as_str())
         .map(|s| s.to_string())
-        .ok_or_else(|| "Ollama-Antwort enthaelt kein message.content.".to_string())
+        .ok_or_else(|| "Ollama-Antwort enthält kein message.content.".to_string())
 }
 
 // ---------------------------------------------------------------------------
-// Lokale KI-Hilfe fuer die Dokumentensuche. Das Modell bekommt nur die
+// Lokale KI-Hilfe für die Dokumentensuche. Das Modell bekommt nur die
 // Suchanfrage, niemals Dateinamen, Pfade oder Dateiinhalte.
 // ---------------------------------------------------------------------------
 
@@ -8721,12 +9072,12 @@ static DOC_AI_RESULT: std::sync::Mutex<Option<Result<DocAiQuery, String>>> =
 static DOC_AI_BUSY: AtomicBool = AtomicBool::new(false);
 
 fn doc_ai_system_prompt() -> &'static str {
-    "Du bist die Suchhilfe von EasyDesk fuer lokale Dokumente. \
+    "Du bist die Suchhilfe von EasyDesk für lokale Dokumente. \
      Du bekommst NUR die Suchanfrage des Nutzers. Du hast keinen Zugriff auf \
-     Dateien, Pfade oder Inhalte. Antworte ausschliesslich mit gueltigem JSON, \
-     ohne Markdown und ohne Erklaerung. Schema:\n\
-     {\"query\":\"kurze Stichwoerter\",\"extensions\":[\"pdf\",\"docx\"],\"content\":true}\n\
-     Regeln: query enthaelt 1-6 Stichwoerter ohne Fuellwoerter. extensions sind \
+     Dateien, Pfade oder Inhalte. Antworte ausschließlich mit gültigem JSON, \
+     ohne Markdown und ohne Erklärung. Schema:\n\
+     {\"query\":\"kurze Stichwörter\",\"extensions\":[\"pdf\",\"docx\"],\"content\":true}\n\
+     Regeln: query enthält 1-6 Stichwörter ohne Füllwörter. extensions sind \
      Endungen ohne Punkt (pdf, doc, docx, xls, xlsx, ppt, pptx, txt, rtf, odt, \
      ods, odp, csv, md, eml, msg, htm, html, xml, json, yml, yaml, log); leer \
      bedeutet alle Dokumenttypen. content ist true, wenn der Nutzer nach dem \
@@ -8749,7 +9100,7 @@ fn parse_doc_ai_query(content: &str) -> Result<DocAiQuery, String> {
         _ => text,
     };
     let mut parsed: DocAiQuery = serde_json::from_str(text)
-        .map_err(|e| format!("Antwort des Modells ist kein gueltiges JSON: {e}"))?;
+        .map_err(|e| format!("Antwort des Modells ist kein gültiges JSON: {e}"))?;
     parsed.query = parsed.query.trim().to_string();
     if parsed.query.is_empty() {
         return Err("Das lokale Modell hat keinen Suchbegriff geliefert.".to_string());
@@ -8831,7 +9182,7 @@ fn palette_help_text() -> &'static str {
      benenne Spiele in Freizeit\n\
      klappe Dokumente ein\n\
      verschiebe Blender.lnk nach Spiele\n\
-     raeume auf\n\
+     räume auf\n\
      organisiere meinen desktop\n\
      erstelle sinnvolle boxen und sortiere meinen desktop\n\
      ordne boxen an"
@@ -8867,7 +9218,7 @@ impl PaletteAction {
                     1 => "Name A-Z",
                     5 => "Name Z-A",
                     2 => "Typ",
-                    3 => "zuletzt geaendert",
+                    3 => "zuletzt geändert",
                     _ => "manuell",
                 };
                 format!("{} nach {k} sortieren", zone_label(ws, *zone))
@@ -8880,8 +9231,8 @@ impl PaletteAction {
             PaletteAction::RenameZone { zone, name } => {
                 format!("{} in \u{201E}{name}\u{201C} umbenennen", zone_label(ws, *zone))
             }
-            PaletteAction::OpenCleanup => "Aufraeum-Assistent oeffnen".to_string(),
-            PaletteAction::OpenAi => "KI-Einstellungen oeffnen".to_string(),
+            PaletteAction::OpenCleanup => "Aufräum-Assistent öffnen".to_string(),
+            PaletteAction::OpenAi => "KI-Einstellungen öffnen".to_string(),
             PaletteAction::AutoOrganize { groups } => {
                 if groups.is_empty() {
                     "Desktop in sinnvolle Boxen sortieren (Kategorien)".to_string()
@@ -8889,7 +9240,7 @@ impl PaletteAction {
                     format!("Desktop in {} vorgeschlagene Boxen sortieren", groups.len())
                 }
             }
-            PaletteAction::Arrange => "Boxen ueberlappungsfrei anordnen".to_string(),
+            PaletteAction::Arrange => "Boxen überlappungsfrei anordnen".to_string(),
             PaletteAction::MoveItem { path, zone } => {
                 format!(
                     "{} nach {} verschieben",
@@ -8897,7 +9248,7 @@ impl PaletteAction {
                     zone_label(ws, *zone)
                 )
             }
-            PaletteAction::Help => "Befehlsuebersicht anzeigen".to_string(),
+            PaletteAction::Help => "Befehlsübersicht anzeigen".to_string(),
         }
     }
 }
@@ -8966,8 +9317,8 @@ const IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "tif", "tiff", "bmp", 
 
 const DOC_STOPWORDS: &[&str] = &[
     "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer",
-    "eines", "und", "oder", "zu", "zur", "zum", "von", "vom", "fuer", "für", "mit",
-    "im", "in", "am", "an", "auf", "bei", "nach", "aus", "um", "ueber", "über",
+    "eines", "und", "oder", "zu", "zur", "zum", "von", "vom", "für", "für", "mit",
+    "im", "in", "am", "an", "auf", "bei", "nach", "aus", "um", "über", "über",
     "unter", "vor", "hinter", "ich", "meine", "meinen", "mein", "mir", "mich", "wo",
     "ist", "sind", "liegt", "liegen", "finde", "suche", "dokument", "dokumente",
     "unterlagen", "datei", "dateien", "bitte", "mal", "doch", "noch", "vielleicht",
@@ -9277,8 +9628,8 @@ fn plain_document_text(path: &Path) -> Option<String> {
 }
 
 fn pdf_document_text(path: &Path) -> Option<String> {
-    // pdf-extract kann bei beschaedigten Dateien panisch werden; die Suche
-    // laeuft im Hintergrundthread und darf dadurch nicht haengen bleiben.
+    // pdf-extract kann bei beschädigten Dateien panisch werden; die Suche
+    // läuft im Hintergrundthread und darf dadurch nicht hängen bleiben.
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         pdf_extract::extract_text(path)
     }));
@@ -9633,7 +9984,7 @@ fn start_document_search(query: &str, settings: &Settings) -> Result<(), String>
         );
     }
     if DOC_SEARCH_BUSY.swap(true, Ordering::SeqCst) {
-        return Err("Es laeuft bereits eine Dokumentensuche.".to_string());
+        return Err("Es läuft bereits eine Dokumentensuche.".to_string());
     }
     DOC_SEARCH_CANCEL.store(false, Ordering::SeqCst);
     if let Ok(mut g) = DOC_SEARCH_RESULT.lock() {
@@ -9684,8 +10035,8 @@ fn fnv_feed(hash: &mut u64, buf: &[u8]) {
     }
 }
 
-/// Schneller Inhaltsvergleich: kleine Dateien vollstaendig, grosse nur
-/// Kopf und Ende. `true` bedeutet vollstaendig gehasht.
+/// Schneller Inhaltsvergleich: kleine Dateien vollständig, große nur
+/// Kopf und Ende. `true` bedeutet vollständig gehasht.
 fn file_fingerprint(path: &std::path::Path, size: u64) -> Option<(u64, bool)> {
     use std::io::{Read, Seek, SeekFrom};
     const FULL_LIMIT: u64 = 8 * 1024 * 1024;
@@ -9854,7 +10205,7 @@ fn recycle_paths(_paths: &[String]) -> bool {
 }
 
 // ---------------------------------------------------------------------------
-// Duplikatsuche ueber ganze Laufwerke
+// Duplikatsuche über ganze Laufwerke
 // ---------------------------------------------------------------------------
 
 const DRIVE_DUP_MAX_FILES: usize = 1_000_000;
@@ -9998,7 +10349,7 @@ fn list_drive_choices() -> Vec<DriveChoice> {
         if !label.is_empty() {
             parts.push(label);
         }
-        parts.push(if is_fixed { "Festplatte" } else { "Wechseldatentraeger" }.to_string());
+        parts.push(if is_fixed { "Festplatte" } else { "Wechseldatenträger" }.to_string());
         if total > 0 {
             parts.push(format!(
                 "{} frei von {}",
@@ -10038,8 +10389,8 @@ fn drive_dup_target_path(settings: &Settings) -> PathBuf {
     } else {
         PathBuf::from(custom)
     };
-    // Ein Laufwerkswurzel-Ziel wuerde Datum/Kategorie direkt auf das
-    // Laufwerk schreiben; dafuer immer einen Unterordner verwenden.
+    // Ein Laufwerkswurzel-Ziel würde Datum/Kategorie direkt auf das
+    // Laufwerk schreiben; dafür immer einen Unterordner verwenden.
     if path.parent().is_none() {
         path = path.join("EasyDesk-Duplikate");
     }
@@ -10112,8 +10463,8 @@ fn file_is_system(meta: &std::fs::Metadata) -> bool {
     }
 }
 
-/// OneDrive-/Cloud-Platzhalter nicht anfassen: schon das Oeffnen/Hashen
-/// koennte einen Download ausloesen.
+/// OneDrive-/Cloud-Platzhalter nicht anfassen: schon das Öffnen/Hashen
+/// könnte einen Download auslösen.
 fn file_is_cloud_placeholder(meta: &std::fs::Metadata) -> bool {
     #[cfg(target_os = "windows")]
     {
@@ -10152,8 +10503,8 @@ fn drive_dup_skip_dir(path: &Path, skip_cache: bool, excludes: &[PathBuf]) -> bo
         .file_name()
         .map(|s| s.to_string_lossy().to_ascii_lowercase())
         .unwrap_or_default();
-    // Diese Ordner werden IMMER ausgeblendet, unabhaengig von der Option.
-    // Systemordner und -dateien duerfen nie in einer Duplikatliste landen.
+    // Diese Ordner werden IMMER ausgeblendet, unabhängig von der Option.
+    // Systemordner und -dateien dürfen nie in einer Duplikatliste landen.
     if matches!(
         name.as_str(),
         "windows"
@@ -10201,7 +10552,7 @@ fn drive_dup_skip_dir(path: &Path, skip_cache: bool, excludes: &[PathBuf]) -> bo
     )
 }
 
-/// Erste und letzte 256 KiB plus Groesse. Schnell genug fuer ganze Laufwerke.
+/// Erste und letzte 256 KiB plus Größe. Schnell genug für ganze Laufwerke.
 fn drive_dup_quick_hash(path: &Path, size: u64) -> std::io::Result<u64> {
     use std::io::{Read, Seek, SeekFrom};
     const PART: usize = 256 * 1024;
@@ -10219,7 +10570,7 @@ fn drive_dup_quick_hash(path: &Path, size: u64) -> std::io::Result<u64> {
     Ok(hash)
 }
 
-/// Vollstaendiger FNV-Hash fuer Kandidaten bis 64 MB. Liefert `None`,
+/// Vollständiger FNV-Hash für Kandidaten bis 64 MB. Liefert `None`,
 /// wenn der Scan abgebrochen wurde.
 fn drive_dup_full_hash(
     path: &Path,
@@ -10264,10 +10615,10 @@ fn read_full(r: &mut impl std::io::Read, buf: &mut [u8]) -> std::io::Result<usiz
     Ok(n)
 }
 
-/// Byteweiser Vergleich. Wird vor jedem Verschieben/Loeschen aufgerufen,
-/// damit auch ein Hash-Zusammenstoss keine falsche Datei erwischt.
+/// Byteweiser Vergleich. Wird vor jedem Verschieben/Löschen aufgerufen,
+/// damit auch ein Hash-Zusammenstoß keine falsche Datei erwischt.
 /// Kopiert nur auf einen noch nicht existierenden Zielpfad. Wird beim
-/// Wiederherstellen genutzt, damit vorhandene Dateien nie ueberschrieben werden.
+/// Wiederherstellen genutzt, damit vorhandene Dateien nie überschrieben werden.
 fn copy_new_file(from: &Path, to: &Path) -> std::io::Result<()> {
     use std::io::{Read, Write};
     let mut src = std::fs::File::open(from)?;
@@ -10319,7 +10670,7 @@ fn files_equal(a: &Path, b: &Path) -> std::io::Result<bool> {
 }
 
 /// System-, Programm- und AppData-Pfade werden auch dann nie verschoben
-/// oder geloescht, wenn die Suche sie (ohne Ueberspringen) gefunden hat.
+/// oder gelöscht, wenn die Suche sie (ohne Überspringen) gefunden hat.
 fn drive_dup_protected_path(path: &Path) -> bool {
     let s = path.to_string_lossy().to_ascii_lowercase().replace('/', "\\");
     if [
@@ -10381,14 +10732,14 @@ fn drive_dup_protected_path(path: &Path) -> bool {
 }
 
 /// Der Sammel-/Sicherungsordner darf nie in einem System-, Programm- oder
-/// AppData-Pfad liegen (sonst wuerden Sicherungen dort abgelegt).
+/// AppData-Pfad liegen (sonst würden Sicherungen dort abgelegt).
 fn drive_dup_target_allowed(target: &Path) -> bool {
     target.parent().is_some()
         && !drive_dup_protected_path(&target.join("__easydesk_target_check__"))
 }
 
 /// Letzte Verteidigungslinie: Systemattribute, Reparse-Punkte, Cloud-
-/// Platzhalter und geschuetzte Pfade werden nie als Duplikat aufgenommen.
+/// Platzhalter und geschützte Pfade werden nie als Duplikat aufgenommen.
 fn drive_dup_is_system_path(path: &Path) -> bool {
     if drive_dup_protected_path(path) {
         return true;
@@ -10492,7 +10843,7 @@ fn unique_file(dir: &Path, name: &str) -> PathBuf {
     dir.join(format!("{} ({})", stem, now_secs()))
 }
 
-/// Verschiebt eine Datei, auch ueber Laufwerksgrenzen. Ein `rename` bleibt
+/// Verschiebt eine Datei, auch über Laufwerksgrenzen. Ein `rename` bleibt
 /// der schnelle Weg; nur wenn das scheitert, wird kopiert und die Quelle
 /// erst nach erfolgreicher Kopie entfernt.
 fn move_dup_file(from: &Path, to: &Path) -> std::io::Result<()> {
@@ -10533,7 +10884,7 @@ fn drive_backup_path(root: &Path, original: &Path) -> PathBuf {
     root.join(sanitize_component(&drive)).join(rest)
 }
 
-/// Kopiert eine Datei in die Sicherung und prueft sie byteweise.
+/// Kopiert eine Datei in die Sicherung und prüft sie byteweise.
 /// Erst wenn diese Funktion `Ok` liefert, darf das Original bewegt werden.
 fn drive_backup_file(original: &Path, backup_root: &Path) -> std::io::Result<PathBuf> {
     let mut dest = drive_backup_path(backup_root, original);
@@ -10553,10 +10904,10 @@ fn drive_backup_file(original: &Path, backup_root: &Path) -> std::io::Result<Pat
         let _ = std::fs::remove_file(&dest);
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
-            "Sicherung stimmt nicht mit dem Original ueberein",
+            "Sicherung stimmt nicht mit dem Original überein",
         ));
     }
-    // Daten vor dem Verschieben moeglichst auf die Platte schreiben.
+    // Daten vor dem Verschieben möglichst auf die Platte schreiben.
     if let Ok(f) = std::fs::File::open(&dest) {
         let _ = f.sync_all();
     }
@@ -10640,7 +10991,7 @@ fn load_drive_backup_entries(backup_dir: &Path) -> Result<Vec<DriveBackupEntry>,
         }
     }
     if entries.is_empty() {
-        Err("Keine Sicherungseintraege gefunden.".to_string())
+        Err("Keine Sicherungseinträge gefunden.".to_string())
     } else {
         Ok(entries)
     }
@@ -10705,7 +11056,7 @@ fn drive_restore_from_backup(
                     let _ = std::fs::remove_file(original);
                     return Err(std::io::Error::new(
                         std::io::ErrorKind::InvalidData,
-                        "wiederhergestellte Datei stimmt nicht mit der Sicherung ueberein",
+                        "wiederhergestellte Datei stimmt nicht mit der Sicherung überein",
                     ));
                 }
                 if let Ok(f) = std::fs::File::open(original) {
@@ -10806,10 +11157,10 @@ fn check_github_update() -> Result<Option<UpdateInfo>, String> {
         .read_to_string()
         .map_err(|e| format!("GitHub-Antwort nicht lesbar: {e}"))?;
     if body.len() > 1_500_000 {
-        return Err("GitHub-Antwort ist zu gross.".to_string());
+        return Err("GitHub-Antwort ist zu groß.".to_string());
     }
     let value: serde_json::Value =
-        serde_json::from_str(&body).map_err(|e| format!("GitHub-Antwort ungueltig: {e}"))?;
+        serde_json::from_str(&body).map_err(|e| format!("GitHub-Antwort ungültig: {e}"))?;
     let tag = value
         .get("tag_name")
         .and_then(|v| v.as_str())
@@ -10838,9 +11189,9 @@ fn check_github_update() -> Result<Option<UpdateInfo>, String> {
             .find(|a| a.get("name").and_then(|n| n.as_str()) == Some(name))
     };
     let exe = find_asset("EasyDesk.exe")
-        .ok_or_else(|| "Release enthaelt keine EasyDesk.exe.".to_string())?;
+        .ok_or_else(|| "Release enthält keine EasyDesk.exe.".to_string())?;
     let sha = find_asset("EasyDesk.exe.sha256")
-        .ok_or_else(|| "Release enthaelt keine SHA256-Datei.".to_string())?;
+        .ok_or_else(|| "Release enthält keine SHA256-Datei.".to_string())?;
     let exe_url = exe
         .get("browser_download_url")
         .and_then(|v| v.as_str())
@@ -10856,7 +11207,7 @@ fn check_github_update() -> Result<Option<UpdateInfo>, String> {
     }
     let asset_size = exe.get("size").and_then(|v| v.as_u64()).unwrap_or(0);
     if asset_size == 0 || asset_size > UPDATE_MAX_BYTES {
-        return Err("Release-EXE hat eine unerwartete Groesse.".to_string());
+        return Err("Release-EXE hat eine unerwartete Größe.".to_string());
     }
     let notes = value
         .get("body")
@@ -10893,7 +11244,7 @@ fn start_update_check() {
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
             check_github_update,
         ))
-        .unwrap_or_else(|_| Err("Update-Pruefung abgebrochen (interner Fehler)".to_string()));
+        .unwrap_or_else(|_| Err("Update-Prüfung abgebrochen (interner Fehler)".to_string()));
         if let Ok(mut g) = UPDATE_CHECK_RESULT.lock() {
             *g = Some(result);
         }
@@ -10951,7 +11302,7 @@ fn download_update(info: &UpdateInfo, cancel: &AtomicBool) -> Result<UpdateReady
         .read_to_string()
         .map_err(|e| format!("SHA256-Datei nicht lesbar: {e}"))?;
     if sha_text.len() > 4096 {
-        return Err("SHA256-Datei ist zu gross.".to_string());
+        return Err("SHA256-Datei ist zu groß.".to_string());
     }
     let expected = sha_text
         .split_whitespace()
@@ -10959,7 +11310,7 @@ fn download_update(info: &UpdateInfo, cancel: &AtomicBool) -> Result<UpdateReady
         .unwrap_or("")
         .to_ascii_lowercase();
     if expected.len() != 64 || !expected.chars().all(|c| c.is_ascii_hexdigit()) {
-        return Err("SHA256-Datei ist ungueltig.".to_string());
+        return Err("SHA256-Datei ist ungültig.".to_string());
     }
     let tag_dir = update_dir().join(sanitize_component(&info.tag));
     std::fs::create_dir_all(&tag_dir).map_err(|e| format!("Update-Ordner: {e}"))?;
@@ -10994,7 +11345,7 @@ fn download_update(info: &UpdateInfo, cancel: &AtomicBool) -> Result<UpdateReady
         done = done.saturating_add(n as u64);
         if done > UPDATE_MAX_BYTES {
             let _ = std::fs::remove_file(&part_path);
-            return Err("Update ist groesser als erlaubt.".to_string());
+            return Err("Update ist größer als erlaubt.".to_string());
         }
         out.write_all(&buf[..n])
             .map_err(|e| format!("Update-Datei nicht schreibbar: {e}"))?;
@@ -11009,11 +11360,11 @@ fn download_update(info: &UpdateInfo, cancel: &AtomicBool) -> Result<UpdateReady
         .map_err(|e| format!("SHA256 der Update-Datei: {e}"))?;
     if actual != expected {
         let _ = std::fs::remove_file(&part_path);
-        return Err("SHA256 stimmt nicht ueberein. Update verworfen.".to_string());
+        return Err("SHA256 stimmt nicht überein. Update verworfen.".to_string());
     }
     let _ = std::fs::remove_file(&final_path);
     std::fs::rename(&part_path, &final_path)
-        .map_err(|e| format!("Update-Datei nicht abschliessbar: {e}"))?;
+        .map_err(|e| format!("Update-Datei nicht abschließbar: {e}"))?;
     Ok(UpdateReady {
         version: info.version.clone(),
         tag: info.tag.clone(),
@@ -11163,7 +11514,7 @@ fn run_updater(current: &Path, new: &Path, pid: u32, expected: &str) -> Result<(
     if !verified {
         let _ = std::fs::remove_file(current);
         let _ = std::fs::rename(&old, current);
-        return Err("Kopie der neuen EXE ist beschaedigt.".to_string());
+        return Err("Kopie der neuen EXE ist beschädigt.".to_string());
     }
     match std::process::Command::new(current).spawn() {
         Ok(_) => {
@@ -11188,7 +11539,7 @@ fn apply_update_if_requested() -> bool {
         .unwrap_or(false)
     {
         let result = if args.len() < 6 {
-            Err("Ungueltige Update-Argumente.".to_string())
+            Err("Ungültige Update-Argumente.".to_string())
         } else {
             let current = PathBuf::from(&args[2]);
             let new = PathBuf::from(&args[3]);
@@ -11224,7 +11575,7 @@ fn drive_group_from_files(
     exact: bool,
 ) -> (Option<DriveDupGroup>, bool) {
     // Doppelte Absicherung: selbst wenn ein Kandidat durch das Verzeichnis-
-    // filter gerutscht waere, landet keine Systemdatei in den Ergebnissen.
+    // filter gerutscht wäre, landet keine Systemdatei in den Ergebnissen.
     files.retain(|f| !drive_dup_is_system_path(&f.path));
     if files.len() < 2 {
         return (None, false);
@@ -11233,7 +11584,7 @@ fn drive_group_from_files(
     if truncated {
         files.truncate(DRIVE_DUP_MAX_GROUP_FILES);
     }
-    // Aelteste zuerst; sie bleibt standardmaessig erhalten.
+    // Älteste zuerst; sie bleibt standardmäßig erhalten.
     files.sort_by(|a, b| {
         a.modified
             .unwrap_or(u64::MAX)
@@ -11339,7 +11690,7 @@ fn scan_drive_duplicates(
                 if !meta.is_file() {
                     continue;
                 }
-                // Systemdateien und geschuetzte Pfade kommen NIE in die
+                // Systemdateien und geschützte Pfade kommen NIE in die
                 // Kandidatenliste, auch wenn das AppData-Option aus ist.
                 if drive_dup_protected_path(&path)
                     || file_is_system(&meta)
@@ -11377,7 +11728,7 @@ fn scan_drive_duplicates(
         }
     }
 
-    // Nach Groesse gruppieren: nur gleiche Groessen koennen Duplikate sein.
+    // Nach Größe gruppieren: nur gleiche Größen können Duplikate sein.
     let mut by_size: HashMap<u64, Vec<ScanFile>> = HashMap::new();
     for f in all_files {
         by_size.entry(f.size).or_default().push(f);
@@ -11386,7 +11737,7 @@ fn scan_drive_duplicates(
         .into_values()
         .filter(|v| v.len() >= 2)
         .collect();
-    // Groesstes Sparpotenzial zuerst; das Limit soll nicht die dicken
+    // Größtes Sparpotenzial zuerst; das Limit soll nicht die dicken
     // Gruppen abschneiden.
     size_groups.sort_by_key(|v| {
         std::cmp::Reverse(v[0].size.saturating_mul(v.len() as u64))
@@ -11414,7 +11765,7 @@ fn scan_drive_duplicates(
             limited = true;
             break;
         }
-        // Stufe 1: schneller Hash ueber Kopf und Ende.
+        // Stufe 1: schneller Hash über Kopf und Ende.
         let mut quick: HashMap<u64, Vec<ScanFile>> = HashMap::new();
         for f in size_group {
             if drive_dup_cancel() {
@@ -11435,7 +11786,7 @@ fn scan_drive_duplicates(
             }
             let size = quick_group[0].size;
             if size <= DRIVE_DUP_FULL_HASH_LIMIT {
-                // Stufe 2: kleine Kandidaten vollstaendig hashen.
+                // Stufe 2: kleine Kandidaten vollständig hashen.
                 let mut full: HashMap<u64, Vec<ScanFile>> = HashMap::new();
                 for f in quick_group {
                     if drive_dup_cancel() {
@@ -11470,7 +11821,7 @@ fn scan_drive_duplicates(
                     }
                 }
             } else {
-                // Grosse Dateien: Kopf/Ende reicht fuer die Vorschau; vor
+                // Große Dateien: Kopf/Ende reicht für die Vorschau; vor
                 // dem Verschieben wird byteweise verglichen.
                 let (group, truncated) = drive_group_from_files(quick_group, false);
                 if truncated {
@@ -11693,12 +12044,12 @@ fn drive_run_action(
                         p.bytes = bytes;
                     });
                     // Letzte Sicherung: Systempfade werden auch hier nie
-                    // angefasst, selbst wenn ein Plan manipuliert waere.
+                    // angefasst, selbst wenn ein Plan manipuliert wäre.
                     if drive_dup_is_system_path(Path::new(file)) {
                         report.skipped += 1;
                         report
                             .failures
-                            .push(format!("Systempfad geschuetzt: {file}"));
+                            .push(format!("Systempfad geschützt: {file}"));
                         done += 1;
                         drive_move_progress_mut(|p| {
                             p.done = done;
@@ -11706,14 +12057,14 @@ fn drive_run_action(
                         });
                         continue;
                     }
-                    // Vor dem Verschieben byteweise pruefen.
+                    // Vor dem Verschieben byteweise prüfen.
                     match files_equal(Path::new(&plan.keep_path), Path::new(file)) {
                         Ok(true) => {}
                         Ok(false) => {
                             report.skipped += 1;
                             report
                                 .failures
-                                .push(format!("Nicht identisch, uebersprungen: {file}"));
+                                .push(format!("Nicht identisch, übersprungen: {file}"));
                             done += 1;
                             continue;
                         }
@@ -11747,14 +12098,14 @@ fn drive_run_action(
                     report.backup_bytes = report.backup_bytes.saturating_add(backup_size);
                     bytes = bytes.saturating_add(backup_size);
                     // 2. Unmittelbar vor dem Verschieben erneut vergleichen
-                    //    (Datei koennte sich waehrend der Sicherung geaendert haben).
+                    //    (Datei könnte sich während der Sicherung geändert haben).
                     match files_equal(Path::new(file), &backup_path) {
                         Ok(true) => {}
                         Ok(false) => {
                             report.skipped += 1;
                             report
                                 .failures
-                                .push(format!("Nach Sicherung geaendert, uebersprungen: {file}"));
+                                .push(format!("Nach Sicherung geändert, übersprungen: {file}"));
                             done += 1;
                             drive_move_progress_mut(|p| {
                                 p.done = done;
@@ -11872,7 +12223,7 @@ fn drive_run_action(
                         report.skipped += 1;
                         report
                             .failures
-                            .push(format!("Systempfad geschuetzt: {file}"));
+                            .push(format!("Systempfad geschützt: {file}"));
                         done += 1;
                         drive_move_progress_mut(|p| {
                             p.done = done;
@@ -11898,7 +12249,7 @@ fn drive_run_action(
                                     } else {
                                         report.skipped += 1;
                                         report.failures.push(format!(
-                                            "Nach Sicherung geaendert, uebersprungen: {file}"
+                                            "Nach Sicherung geändert, übersprungen: {file}"
                                         ));
                                     }
                                 }
@@ -11912,7 +12263,7 @@ fn drive_run_action(
                             report.skipped += 1;
                             report
                                 .failures
-                                .push(format!("Nicht identisch, uebersprungen: {file}"));
+                                .push(format!("Nicht identisch, übersprungen: {file}"));
                         }
                         Err(e) => {
                             report.errors += 1;
@@ -12031,7 +12382,7 @@ impl Page {
         match self {
             Page::Boxes => "Boxen",
             Page::Documents => "Dokumente",
-            Page::Cleanup => "Aufraeumen",
+            Page::Cleanup => "Aufräumen",
             Page::Ai => "KI",
             Page::Wallpapers => "Hintergrundbilder",
             Page::Personalization => "Personalisierung",
@@ -12044,6 +12395,7 @@ impl Page {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Tab {
     Box,
+    Folders,
     Appearance,
     Organization,
     QuickActions,
@@ -12051,8 +12403,9 @@ enum Tab {
 }
 
 impl Tab {
-    const ALL: [Tab; 5] = [
+    const ALL: [Tab; 6] = [
         Tab::Box,
+        Tab::Folders,
         Tab::Appearance,
         Tab::Organization,
         Tab::QuickActions,
@@ -12062,6 +12415,7 @@ impl Tab {
     fn label(self) -> &'static str {
         match self {
             Tab::Box => "Box",
+            Tab::Folders => "Ordner",
             Tab::Appearance => "Erscheinungsbild",
             Tab::Organization => "Organisation",
             Tab::QuickActions => "Schnelle Aktionen",
@@ -12070,14 +12424,14 @@ impl Tab {
     }
 }
 
-/// Ablage fuer Verknuepfungen, die in einer Box liegen. Dadurch verschwinden
+/// Ablage für Verknüpfungen, die in einer Box liegen. Dadurch verschwinden
 /// sie vom echten Desktop (keine Doppelungen), genau wie bei iTop.
 fn box_store_dir() -> std::path::PathBuf {
     model::app_dir().join("Boxen")
 }
 
-/// Alle Datei-Verschiebungen seit dem letzten Undo-Punkt. Damit laesst sich
-/// eine Aktion komplett rueckgaengig machen.
+/// Alle Datei-Verschiebungen seit dem letzten Undo-Punkt. Damit lässt sich
+/// eine Aktion komplett rückgängig machen.
 static FILE_MOVES: std::sync::Mutex<Vec<(String, String)>> = std::sync::Mutex::new(Vec::new());
 
 fn take_file_moves() -> Vec<(String, String)> {
@@ -12127,11 +12481,11 @@ fn unique_path(dir: &std::path::Path, name: &std::ffi::OsStr) -> std::path::Path
     }
 }
 
-/// Verschiebt ein Desktop-Element (Verknuepfung, Datei oder Ordner) in die
+/// Verschiebt ein Desktop-Element (Verknüpfung, Datei oder Ordner) in die
 /// Box-Ablage, damit es nicht doppelt erscheint.
 /// Teilt dem Windows-Explorer sofort mit, dass sich ein Ordner (Desktop)
-/// geaendert hat. Ohne diesen Aufruf zeigt der Desktop verschobene Dateien
-/// erst nach einigen Sekunden an bzw. entfernt sie verzoegert.
+/// geändert hat. Ohne diesen Aufruf zeigt der Desktop verschobene Dateien
+/// erst nach einigen Sekunden an bzw. entfernt sie verzögert.
 #[cfg(target_os = "windows")]
 fn shell_refresh_dir(dir: &std::path::Path) {
     use std::os::windows::ffi::OsStrExt;
@@ -12163,7 +12517,7 @@ fn shell_refresh_dir(dir: &std::path::Path) {
 #[cfg(not(target_os = "windows"))]
 fn shell_refresh_dir(_dir: &std::path::Path) {}
 
-/// Schutz fuer manuelle Ordner-Drops: Windows-, Programm- und Systemordner
+/// Schutz für manuelle Ordner-Drops: Windows-, Programm- und Systemordner
 /// werden nicht als Quelle oder Ziel angenommen. AppData (Box-Ablage) bleibt
 /// erlaubt, weil die Boxen dort liegen.
 fn folder_move_is_system(path: &Path) -> bool {
@@ -12186,8 +12540,27 @@ fn folder_move_is_system(path: &Path) -> bool {
     .any(|part| probe.contains(part))
 }
 
+/// Zieht gespeicherte Pfade nach dem physischen Umbenennen eines Ordners nach.
+/// Auch Unterpfade (Ordner in Ordnern) werden umgeschrieben, damit keine
+/// Einträge als "fehlend" gelten. Die Farbe des Ordners bleibt erhalten.
+fn retarget_item_paths(ws: &mut Workspace, old_text: &str, new_text: &str, new_name: &str) {
+    for z in &mut ws.zones {
+        for it in &mut z.items {
+            if it.path == old_text {
+                it.path = new_text.to_string();
+                it.name = new_name.to_string();
+                it.kind = ItemKind::Folder;
+            } else if let Some(rest) = it.path.strip_prefix(old_text) {
+                if rest.starts_with('\\') || rest.starts_with('/') {
+                    it.path = format!("{new_text}{rest}");
+                }
+            }
+        }
+    }
+}
+
 /// Verschiebt eine Datei oder einen Ordner in einen anderen Ordner.
-/// Vorhandene Namen werden nicht ueberschrieben, sondern durchnummeriert.
+/// Vorhandene Namen werden nicht überschrieben, sondern durchnummeriert.
 fn move_path_into_folder(src: &Path, folder: &Path) -> Result<PathBuf, String> {
     if !src.exists() {
         return Err("Quelle fehlt".to_string());
@@ -12202,7 +12575,7 @@ fn move_path_into_folder(src: &Path, folder: &Path) -> Result<PathBuf, String> {
         .canonicalize()
         .map_err(|e| format!("Zielordner nicht lesbar: {e}"))?;
     if folder_move_is_system(&src_abs) || folder_move_is_system(&folder_abs) {
-        return Err("Windows-, Programm- und Systemordner sind geschuetzt".to_string());
+        return Err("Windows-, Programm- und Systemordner sind geschützt".to_string());
     }
     if src_abs == folder_abs {
         return Err("Quelle und Ziel sind identisch".to_string());
@@ -12289,7 +12662,7 @@ fn move_shortcut_into_box(path: &str) -> String {
     }
 }
 
-/// Holt ein Element aus der Box-Ablage zurueck auf den Desktop.
+/// Holt ein Element aus der Box-Ablage zurück auf den Desktop.
 fn move_shortcut_back(path: &str) -> String {
     let p = std::path::Path::new(path);
     let store = box_store_dir();
@@ -12523,7 +12896,7 @@ fn format_ics(stamp: u64, summary: &str) -> String {
     }
 }
 
-/// Liest den naechsten kommenden Termin aus einer ICS-Datei.
+/// Liest den nächsten kommenden Termin aus einer ICS-Datei.
 fn ics_next_event(path: &str) -> Option<String> {
     let text = std::fs::read_to_string(path).ok()?;
     let now = local_now_stamp();
@@ -12588,6 +12961,12 @@ struct App {
     new_folder_for: Option<u64>,
     new_folder_name: String,
     new_folder_focus: bool,
+    /// Ordner umbenennen: (Zone, bisheriger Pfad) und neuer Name.
+    rename_item_for: Option<(u64, String)>,
+    rename_item_text: String,
+    rename_item_focus: bool,
+    /// Inline-Fehler im Umbenennen-Dialog (z. B. Name bereits vergeben).
+    rename_item_error: String,
     rename_for: Option<u64>,
     /// Fokus sofort ins Umbenennen-Feld setzen (nach Doppelklick).
     rename_focus: bool,
@@ -12610,6 +12989,9 @@ struct App {
     show_about: bool,
     menu: Option<CtxMenu>,
     status: String,
+    /// Letzter Status und Zeitpunkt der Änderung für den kurzen Hinweis.
+    last_status: String,
+    status_since: Instant,
     frames: u32,
     shot_path: Option<String>,
     shot_done: bool,
@@ -12617,7 +12999,7 @@ struct App {
     saved: bool,
     page: Page,
     /// Zuletzt in der Seitenleiste markierte Seite. Dient dem Auto-Scroll,
-    /// wenn die Seite von aussen (z. B. Befehlspalette) gewechselt wird.
+    /// wenn die Seite von außen (z. B. Befehlspalette) gewechselt wird.
     nav_page: Option<Page>,
     tab: Tab,
     desktop_mode: bool,
@@ -12627,28 +13009,34 @@ struct App {
     new_box_transparency: u8,
     snapshot_name: String,
     allow_exit: bool,
-    /// Beim echten Beenden wurden die Box-Dateien bereits zurueckgelegt.
+    /// Beim echten Beenden wurden die Box-Dateien bereits zurückgelegt.
     exit_restore_done: bool,
     /// Mehrstufiger Verlauf; der letzte Eintrag ist die aktuelle Aktion.
     undo_stack: Vec<HistoryEntry>,
     redo_stack: Vec<HistoryEntry>,
     /// Zustand vor der gerade laufenden Aktion.
     pending_history: Option<Workspace>,
-    /// Naechster Termin aus der ICS-Datei (fuer das Termin-Widget).
+    /// Nächster Termin aus der ICS-Datei (für das Termin-Widget).
     calendar_text: String,
     search_focus: bool,
     last_portal_refresh: Option<std::time::Instant>,
     wallpaper_path: String,
+    /// Vorschau des aktuellen Hintergrundbilds (wird bei Pfadwechsel neu geladen).
+    wallpaper_preview: Option<egui::TextureHandle>,
+    wallpaper_preview_path: String,
+    wallpaper_preview_error: String,
     hotkeys_applied: bool,
     zones_clamped: bool,
     auto_import_pending: bool,
     current_resolution: String,
     wwin: Vec<widgets::Win>,
     last_ppp: f32,
+    /// Wurde die Startposition/Größe des Fensters bereits geprüft?
+    window_checked: bool,
     desk_icons: Vec<Item>,
     cleanup_report: Option<CleanupReport>,
     cleanup_confirm_recycle: Option<Vec<String>>,
-    /// Duplikatsuche ueber ganze Laufwerke.
+    /// Duplikatsuche über ganze Laufwerke.
     drive_choices: Vec<DriveChoice>,
     drive_choices_loaded: bool,
     drive_report: Option<DriveDupReport>,
@@ -12685,7 +13073,7 @@ struct App {
 }
 
 // ---------------------------------------------------------------------------
-// Farben und kleine Zeichenhelfer der neuen Oberflaeche
+// Farben und kleine Zeichenhelfer der neuen Oberfläche
 // ---------------------------------------------------------------------------
 
 const PURPLE: Color32 = Color32::from_rgb(132, 78, 220);
@@ -12697,6 +13085,19 @@ const TEXT_DIM: Color32 = Color32::from_rgb(154, 156, 176);
 
 const SWATCHES: [u32; 8] = [
     0xE67E22, 0xE74C3C, 0xC0392B, 0xD81B60, 0xE91E63, 0x8E6AC8, 0x27AE60, 0x16A085,
+];
+
+/// Namen zu `SWATCHES`; werden als Tooltip angezeigt, damit die Auswahl
+/// nicht allein von der Farbwahrnehmung abhängt.
+const SWATCH_NAMES: [&str; 8] = [
+    "Orange",
+    "Rot",
+    "Dunkelrot",
+    "Pink",
+    "Magenta",
+    "Violett",
+    "Grün",
+    "Türkis",
 ];
 
 fn lerp_u8(a: u8, b: u8, t: f32) -> u8 {
@@ -13014,9 +13415,9 @@ fn draw_box_preview(ui: &mut egui::Ui, zone: &Zone, settings: &Settings, width: 
     }
 }
 
-/// Steuerelemente fuer Farbe, Transparenz und Titel einer Box. Als eigene
+/// Steuerelemente für Farbe, Transparenz und Titel einer Box. Als eigene
 /// Funktion, damit sie bei schmalen Fenstern unter die Vorschau gestapelt
-/// werden koennen.
+/// werden können.
 fn draw_box_style_controls(
     ui: &mut egui::Ui,
     zone: &mut Zone,
@@ -13039,6 +13440,7 @@ fn draw_box_style_controls(
                     Stroke::new(2.0_f32, Color32::WHITE),
                 );
             }
+            let resp = resp.on_hover_text(SWATCH_NAMES[i % SWATCH_NAMES.len()]);
             if resp.clicked() {
                 zone.frame = *rgb;
                 if zone.frame_width == 0 {
@@ -13092,7 +13494,7 @@ fn draw_box_style_controls(
     });
     ui.add_space(4.0);
     ui.horizontal(|ui| {
-        if ui.checkbox(&mut zone.private, "Privatsphaere").changed() {
+        if ui.checkbox(&mut zone.private, "Privatsphäre").changed() {
             *changed = true;
             *toggle_private = true;
         }
@@ -13100,56 +13502,58 @@ fn draw_box_style_controls(
             ui.label(egui::RichText::new("\u{1F512}").color(TEXT_DIM));
         }
     });
-    ui.separator();
-    ui.label(egui::RichText::new("Ordner-Portal").size(12.0).color(TEXT));
-    ui.horizontal_wrapped(|ui| {
-        ui.add(
-            egui::TextEdit::singleline(&mut zone.portal)
-                .hint_text(r"C:\Pfad\zum\Ordner")
-                .desired_width(field_w.min(ui.available_width())),
+    ui.add_space(4.0);
+    ui.collapsing("Erweitert: Ordner-Portal und Tab-Gruppe", |ui| {
+        ui.label(egui::RichText::new("Ordner-Portal").size(12.0).color(TEXT));
+        ui.horizontal_wrapped(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut zone.portal)
+                    .hint_text(r"C:\Pfad\zum\Ordner")
+                    .desired_width(field_w.min(ui.available_width())),
+            );
+            if ui.button("Übernehmen").clicked() {
+                *changed = true;
+                *portal_apply = true;
+            }
+            if ui.button("Entfernen").clicked() {
+                zone.portal.clear();
+                *changed = true;
+                *portal_apply = true;
+            }
+        });
+        ui.label(
+            egui::RichText::new(
+                "Zeigt den Ordnerinhalt in dieser Box und aktualisiert ihn alle 3 Sekunden.",
+            )
+            .size(10.5)
+            .color(TEXT_DIM),
         );
-        if ui.button("Uebernehmen").clicked() {
+        ui.separator();
+        ui.label(egui::RichText::new("Tab-Gruppe").size(12.0).color(TEXT));
+        if ui
+            .add(
+                egui::TextEdit::singleline(&mut zone.tab_group)
+                    .hint_text("Leer = eigene Box; gleicher Name = Tabs")
+                    .desired_width(field_w.min(ui.available_width())),
+            )
+            .changed()
+        {
             *changed = true;
-            *portal_apply = true;
         }
-        if ui.button("Entfernen").clicked() {
-            zone.portal.clear();
-            *changed = true;
-            *portal_apply = true;
-        }
+        ui.label(
+            egui::RichText::new(
+                "Boxen mit derselben Tab-Gruppe teilen sich auf dem Desktop eine Titelleiste mit Registerkarten.",
+            )
+            .size(10.5)
+            .color(TEXT_DIM),
+        );
     });
-    ui.label(
-        egui::RichText::new(
-            "Zeigt den Ordnerinhalt in dieser Box und aktualisiert ihn alle 3 Sekunden.",
-        )
-        .size(10.5)
-        .color(TEXT_DIM),
-    );
-    ui.separator();
-    ui.label(egui::RichText::new("Tab-Gruppe").size(12.0).color(TEXT));
-    if ui
-        .add(
-            egui::TextEdit::singleline(&mut zone.tab_group)
-                .hint_text("Leer = eigene Box; gleicher Name = Tabs")
-                .desired_width(field_w.min(ui.available_width())),
-        )
-        .changed()
-    {
-        *changed = true;
-    }
-    ui.label(
-        egui::RichText::new(
-            "Boxen mit derselben Tab-Gruppe teilen sich auf dem Desktop eine Titelleiste mit Registerkarten.",
-        )
-        .size(10.5)
-        .color(TEXT_DIM),
-    );
 }
 
 impl App {
     fn new(shot_path: Option<String>) -> Self {
         // Auch im Screenshot-Modus die echte Datei laden, damit die
-        // Pruefung die tatsaechliche Oberflaeche zeigt und nicht nur Demo.
+        // Prüfung die tatsächliche Oberfläche zeigt und nicht nur Demo.
         let data_text = std::fs::read_to_string(data_file())
             .or_else(|_| std::fs::read_to_string(legacy_data_file()))
             .ok();
@@ -13161,11 +13565,21 @@ impl App {
         // Nach der Umbenennung des Datenordners zeigen die gespeicherten
         // Box-Pfade sonst noch auf `%APPDATA%\iEasyDesk`.
         model::migrate_workspace_paths(&mut ws);
-        // Desktop-Symbole standardmaessig sichtbar lassen: EasyDesk zeichnet
-        // (noch) nicht alle Symbole ausserhalb der Boxen. Sonst verschwindet
+        // Ordner, die in alten Dateien noch als "Datei" gespeichert waren,
+        // werden einmalig anhand des echten Pfads korrigiert. Danach genügt
+        // für Menü, Farbe und Verwaltung der gespeicherte ItemKind.
+        for z in &mut ws.zones {
+            for it in &mut z.items {
+                if std::path::Path::new(&it.path).is_dir() {
+                    it.kind = ItemKind::Folder;
+                }
+            }
+        }
+        // Desktop-Symbole standardmäßig sichtbar lassen: EasyDesk zeichnet
+        // (noch) nicht alle Symbole außerhalb der Boxen. Sonst verschwindet
         // der Desktop, sobald ein Symbol in einer Box liegt.
         ws.settings.hide_desktop_icons = false;
-        // Alte Klartextpasswoerter beim Start in DPAPI umwandeln.
+        // Alte Klartextpasswörter beim Start in DPAPI umwandeln.
         for z in &mut ws.zones {
             if !z.password.is_empty() && !z.password.starts_with("dpapi:") {
                 let pw = z.password.clone();
@@ -13178,7 +13592,7 @@ impl App {
         if shot_path.is_none() && ws.settings.autostart {
             let _ = set_autostart(true);
         }
-        // Bereits in Boxen liegende Desktop-Verknuepfungen in die Box-Ablage
+        // Bereits in Boxen liegende Desktop-Verknüpfungen in die Box-Ablage
         // verschieben: sonst erscheinen sie jetzt (mit echten Windows-Symbolen)
         // doppelt – einmal in der Box und einmal auf dem Desktop.
         if shot_path.is_none() {
@@ -13224,6 +13638,10 @@ impl App {
             new_folder_for: None,
             new_folder_name: String::new(),
             new_folder_focus: false,
+            rename_item_for: None,
+            rename_item_text: String::new(),
+            rename_item_focus: false,
+            rename_item_error: String::new(),
             rename_for: None,
             rename_focus: false,
             rename_text: String::new(),
@@ -13235,7 +13653,7 @@ impl App {
             search_content: false,
             doc_query: String::new(),
             doc_results: Vec::new(),
-            doc_status: "Bereit fuer die Dokumentensuche.".to_string(),
+            doc_status: "Bereit für die Dokumentensuche.".to_string(),
             doc_busy: false,
             doc_ai_busy: false,
             doc_ai_status: String::new(),
@@ -13245,6 +13663,8 @@ impl App {
             show_about: false,
             menu: None,
             status: "Bereit".to_string(),
+            last_status: "Bereit".to_string(),
+            status_since: Instant::now(),
             frames: 0,
             shot_path,
             shot_done: false,
@@ -13268,12 +13688,16 @@ impl App {
             search_focus: false,
             last_portal_refresh: None,
             wallpaper_path: current_wallpaper(),
+            wallpaper_preview: None,
+            wallpaper_preview_path: String::new(),
+            wallpaper_preview_error: String::new(),
             hotkeys_applied: false,
             zones_clamped: false,
             auto_import_pending,
             current_resolution: String::new(),
             wwin: Vec::new(),
             last_ppp: 1.0,
+            window_checked: false,
             desk_icons: Vec::new(),
             cleanup_report: None,
             cleanup_confirm_recycle: None,
@@ -13295,7 +13719,7 @@ impl App {
             update_busy: auto_update,
             update_info: None,
             update_error: String::new(),
-            update_status: "Noch nicht geprueft.".to_string(),
+            update_status: "Noch nicht geprüft.".to_string(),
             update_download_busy: false,
             update_download_progress: (0, 1),
             update_ready: None,
@@ -13312,17 +13736,115 @@ impl App {
         }
     }
 
+    /// Prüft im ersten Frame, ob das Fenster vollständig im Arbeitsbereich
+    /// des aktuellen Monitors liegt und mittig ist. Falls nicht (z. B. andere
+    /// DPI oder Zweitmonitor), wird es einmalig passend verschoben/verkleinert.
+    /// Kurzer, gut sichtbarer Hinweis auf die letzte Aktion. Der Status in der
+    /// Seitenleiste bleibt dauerhaft; dieser Hinweis verschwindet nach einigen
+    /// Sekunden oder per Klick.
+    fn status_toast(&mut self, ctx: &egui::Context) {
+        if self.status != self.last_status {
+            self.last_status = self.status.clone();
+            self.status_since = Instant::now();
+        }
+        if self.desktop_mode
+            || self.status.trim().is_empty()
+            || self.status == "Bereit"
+            || self.status_since.elapsed().as_secs_f32() > 6.0
+        {
+            return;
+        }
+        let mut dismiss = false;
+        egui::Area::new(egui::Id::new("status-toast"))
+            .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-24.0, -24.0))
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                egui::Frame::none()
+                    .fill(CARD_BG)
+                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(62, 62, 90)))
+                    .rounding(Rounding::same(10.0))
+                    .inner_margin(egui::Margin::symmetric(16.0, 10.0))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new(&self.status)
+                                    .size(11.0)
+                                    .color(TEXT),
+                            );
+                            if ui
+                                .small_button("×")
+                                .on_hover_text("Hinweis ausblenden")
+                                .clicked()
+                            {
+                                dismiss = true;
+                            }
+                        });
+                    });
+            });
+        if dismiss {
+            self.status_since = Instant::now() - std::time::Duration::from_secs(30);
+        }
+    }
+
+    fn ensure_window_fits(&mut self, ctx: &egui::Context) {
+        if self.window_checked {
+            return;
+        }
+        let (outer, inner) = ctx.input(|i| {
+            let viewport = i.viewport();
+            (viewport.outer_rect, viewport.inner_rect)
+        });
+        let (Some(outer), Some(inner)) = (outer, inner) else {
+            return;
+        };
+        let ppp = ctx.pixels_per_point().max(0.5);
+        let Some((work_x, work_y, work_w, work_h)) =
+            monitor_work_area_logical(ppp, outer.center())
+        else {
+            self.window_checked = true;
+            return;
+        };
+        let frame_w = (outer.width() - inner.width()).max(0.0);
+        let frame_h = (outer.height() - inner.height()).max(0.0);
+        let max_outer_w = (work_w - WINDOW_MARGIN * 2.0).max(WINDOW_MIN_W + frame_w);
+        let max_outer_h = (work_h - WINDOW_MARGIN * 2.0).max(WINDOW_MIN_H + frame_h);
+        let target_outer_w = (inner.width() + frame_w).min(max_outer_w);
+        let target_outer_h = (inner.height() + frame_h).min(max_outer_h);
+        let target_inner_w = (target_outer_w - frame_w).max(WINDOW_MIN_W);
+        let target_inner_h = (target_outer_h - frame_h).max(WINDOW_MIN_H);
+        let target_x = work_x + (work_w - target_outer_w) / 2.0;
+        let target_y = work_y + (work_h - target_outer_h) / 2.0;
+        let fits = outer.left() >= work_x - 1.0
+            && outer.top() >= work_y - 1.0
+            && outer.right() <= work_x + work_w + 1.0
+            && outer.bottom() <= work_y + work_h + 1.0;
+        let centered = (outer.left() - target_x).abs() <= 2.0
+            && (outer.top() - target_y).abs() <= 2.0;
+        let sized = (outer.width() - target_outer_w).abs() <= 2.0
+            && (outer.height() - target_outer_h).abs() <= 2.0;
+        if !fits || !centered || !sized {
+            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
+                target_inner_w,
+                target_inner_h,
+            )));
+            ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(egui::pos2(
+                target_x, target_y,
+            )));
+        }
+        self.window_checked = true;
+    }
+
     fn sync_desktop(&mut self, ctx: &egui::Context) {
         let ppp = ctx.pixels_per_point() as f32;
         if desk::itop_running() {
             desk::hide_all(&mut self.dwin);
             desk::set_desktop_icons_visible(true);
             self.status =
-                "iTop Easy Desktop laeuft. Bitte beenden, dann zeigt EasyDesk seine Boxen."
+                "iTop Easy Desktop läuft. Bitte beenden, dann zeigt EasyDesk seine Boxen."
                     .to_string();
             return;
         }
-        // Desktop-Symbole werden von der vollflaechigen Ebene gezeichnet.
+        // Desktop-Symbole werden von der vollflächigen Ebene gezeichnet.
         desk::set_transparency(self.ws.settings.transparency);
         let ls = self.layouts();
         let mut anchors: std::collections::HashMap<String, (f32, f32, f32)> =
@@ -13348,6 +13870,8 @@ impl App {
                     .map(|it| desk::DeskItem {
                         name: it.name.clone(),
                         path: it.path.clone(),
+                        folder: it.is_folder(),
+                        color: it.color,
                     })
                     .collect();
                 let group = z.tab_group.trim().to_string();
@@ -13414,6 +13938,8 @@ impl App {
             .map(|it| desk::DeskItem {
                 name: it.name.clone(),
                 path: it.path.clone(),
+                folder: it.is_folder(),
+                color: it.color,
             })
             .collect();
         let widgets = desk::LayerWidgets {
@@ -13423,15 +13949,14 @@ impl App {
             notes_text: self.ws.settings.notes_text.clone(),
             calendar: self.ws.settings.widget_calendar,
             calendar_text: self.calendar_text.clone(),
-            dancer: self.ws.settings.widget_dancer,
             clock_format: match self.ws.settings.clock_date_format {
                 ClockDateFormat::Dmy => 0,
                 ClockDateFormat::Ymd => 1,
                 ClockDateFormat::Dm => 2,
             },
             pos: {
-                let mut p = [(0, 0); 5];
-                for (i, (x, y)) in self.ws.settings.widget_pos.iter().take(5).enumerate() {
+                let mut p = [(0, 0); 4];
+                for (i, (x, y)) in self.ws.settings.widget_pos.iter().take(4).enumerate() {
                     p[i] = ((*x * ppp) as i32, (*y * ppp) as i32);
                 }
                 p
@@ -13512,12 +14037,12 @@ impl App {
                 size_applied = true;
             }
         }
-        // Eine manuelle Groessenaenderung muss dauerhaft bleiben. Vorher
-        // wurde die Hoehe bei deaktiviertem `keep_box_size` sofort wieder
-        // auf die automatische Inhaltshoehe gesetzt (Box sprang zurueck).
+        // Eine manuelle Größenänderung muss dauerhaft bleiben. Vorher
+        // wurde die Höhe bei deaktiviertem `keep_box_size` sofort wieder
+        // auf die automatische Inhaltshöhe gesetzt (Box sprang zurück).
         if size_applied && !self.ws.settings.keep_box_size {
             self.ws.settings.keep_box_size = true;
-            self.status = "Manuelle Boxgroesse wird beibehalten".to_string();
+            self.status = "Manuelle Boxgröße wird beibehalten".to_string();
             changed = true;
         }
         let clamped = self.clamp_zones(ppp);
@@ -13537,8 +14062,17 @@ impl App {
             .retain(|it| !it.path.eq_ignore_ascii_case(path));
     }
 
+    /// Entfernt einen Pfad aus allen Boxen und der Desktop-Liste. Wird bei
+    /// Drops aus dem Explorer gebraucht, weil dort die Quellbox unbekannt ist.
+    fn forget_path_anywhere(&mut self, path: &str) {
+        for z in &mut self.ws.zones {
+            z.items.retain(|it| !it.path.eq_ignore_ascii_case(path));
+        }
+        self.forget_desktop_item_path(path);
+    }
+
     /// Zieht Symbole auf einen Ordner in einer Box und verschiebt sie
-    /// physisch in diesen Ordner. Die gezogenen Eintraege verschwinden aus
+    /// physisch in diesen Ordner. Die gezogenen Einträge verschwinden aus
     /// ihrer bisherigen Box bzw. vom Desktop; der Zielordner bleibt stehen.
     fn apply_folder_drops(&mut self) {
         let drops = desk::take_folder_drops();
@@ -13556,7 +14090,7 @@ impl App {
                 Ok(_) => {
                     match drop.from_zone {
                         Some(z) => self.forget_zone_item_path(z, &drop.path),
-                        None => self.forget_desktop_item_path(&drop.path),
+                        None => self.forget_path_anywhere(&drop.path),
                     }
                     moved += 1;
                 }
@@ -13622,7 +14156,7 @@ impl App {
             for path in paths {
                 if let Some(z) = self.ws.zones.iter_mut().find(|z| z.id == id) {
                     let mut item = item_from_path(std::path::Path::new(&path));
-                    // Verknuepfung vom Desktop in die Box-Ablage verschieben,
+                    // Verknüpfung vom Desktop in die Box-Ablage verschieben,
                     // damit sie nicht doppelt erscheint.
                     move_item_into_box(&mut item);
                     z.items.push(item);
@@ -13707,7 +14241,7 @@ impl App {
         self.desk_icons = items;
     }
 
-    /// Schliesst die vorherige Aktion ab. Wird vor der naechsten Aktion oder
+    /// Schließt die vorherige Aktion ab. Wird vor der nächsten Aktion oder
     /// beim Undo aufgerufen; so landen auch Datei-Moves im Verlauf.
     fn commit_pending_history(&mut self) {
         let Some(before) = self.pending_history.take() else {
@@ -13747,7 +14281,7 @@ impl App {
         let entry = match self.undo_stack.pop() {
             Some(e) => e,
             None => {
-                self.status = "Keine Aktion zum Rueckgaengigmachen".to_string();
+                self.status = "Keine Aktion zum Rückgängigmachen".to_string();
                 return;
             }
         };
@@ -13759,7 +14293,7 @@ impl App {
         self.pending_history = None;
         self.persist();
         self.refresh_desk_icons();
-        self.status = format!("Rueckgaengig: {}", entry.label);
+        self.status = format!("Rückgängig: {}", entry.label);
     }
 
     fn redo_last(&mut self) {
@@ -13796,7 +14330,7 @@ impl App {
         let restored: Workspace = match serde_json::from_str(&text) {
             Ok(w) => w,
             Err(e) => {
-                self.status = format!("Sicherung ungueltig: {e}");
+                self.status = format!("Sicherung ungültig: {e}");
                 return;
             }
         };
@@ -13840,7 +14374,7 @@ impl App {
         }
         self.persist();
         self.refresh_desk_icons();
-        self.status = format!("{n} Symbole zurueck auf den Desktop gelegt");
+        self.status = format!("{n} Symbole zurück auf den Desktop gelegt");
     }
 
     fn remove_selected(&mut self) {
@@ -13869,7 +14403,7 @@ impl App {
         }
         self.persist();
         self.refresh_desk_icons();
-        self.status = format!("{n} Symbole zurueck auf den Desktop gelegt");
+        self.status = format!("{n} Symbole zurück auf den Desktop gelegt");
     }
 
     fn apply_multi_moves(&mut self) {
@@ -13933,7 +14467,7 @@ impl App {
         if n > 0 {
             self.persist();
             self.refresh_desk_icons();
-            self.status = format!("{n} Symbol(e) zurueck auf den Desktop");
+            self.status = format!("{n} Symbol(e) zurück auf den Desktop");
         }
     }
 
@@ -14000,7 +14534,7 @@ impl App {
                     self.checkpoint();
                     if let Some(pos) = self.ws.zones.iter().position(|z| z.id == id) {
                         let mut z = self.ws.zones.remove(pos);
-                        // Inhalt der geloeschten Box zurueck auf den Desktop.
+                        // Inhalt der gelöschten Box zurück auf den Desktop.
                         for it in &mut z.items {
                             move_item_back(it);
                         }
@@ -14057,13 +14591,47 @@ impl App {
                         }
                     }
                 }
+                desk::UiAction::NewFolder(id) => {
+                    self.new_folder_for = Some(id);
+                    self.new_folder_name = "Neuer Ordner".to_string();
+                    self.new_folder_focus = true;
+                    self.desktop_mode = false;
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+                    tray::show_settings();
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                }
+                desk::UiAction::RenameItem(id, index) => {
+                    let found = self
+                        .ws
+                        .zones
+                        .iter()
+                        .find(|z| z.id == id)
+                        .and_then(|z| z.items.get(index))
+                        .map(|it| (it.path.clone(), it.name.clone()));
+                    if let Some((path, name)) = found {
+                        self.rename_item_for = Some((id, path));
+                        self.rename_item_text = name;
+                        self.rename_item_focus = true;
+                        self.rename_item_error.clear();
+                        self.desktop_mode = false;
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+                        tray::show_settings();
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                    }
+                }
+                desk::UiAction::SetItemColor(id, index, color) => {
+                    self.set_zone_item_color(id, index, color);
+                }
+                desk::UiAction::RemoveItem(id, index) => {
+                    self.remove_zone_item(id, index);
+                }
             }
         }
     }
 
-    /// Beim echten Beenden alle Dateien aus der Box-Ablage zurueck auf den
+    /// Beim echten Beenden alle Dateien aus der Box-Ablage zurück auf den
     /// Desktop legen. Die Box-Zuordnung bleibt in `zonen.json` erhalten;
-    /// der naechste Start schiebt dieselben Eintraege wieder in ihre Boxen.
+    /// der nächste Start schiebt dieselben Einträge wieder in ihre Boxen.
     fn restore_items_on_exit(&mut self) {
         if self.exit_restore_done || self.shot_path.is_some() {
             return;
@@ -14085,7 +14653,7 @@ impl App {
         #[cfg(target_os = "windows")]
         desk::set_desktop_icons_visible(true);
         self.status = if moved > 0 {
-            format!("{moved} Symbole zurueck auf den Desktop gelegt")
+            format!("{moved} Symbole zurück auf den Desktop gelegt")
         } else {
             "Symbole liegen bereits auf dem Desktop".to_string()
         };
@@ -14135,9 +14703,9 @@ impl App {
         !g.is_empty() && g.eq_ignore_ascii_case(b.tab_group.trim())
     }
 
-    /// Prueft eine Kandidatenposition gegen Arbeitsbereich und alle anderen
+    /// Prüft eine Kandidatenposition gegen Arbeitsbereich und alle anderen
     /// Boxen. Wird sowohl beim Ziehen in der Vorschau als auch beim
-    /// Uebernehmen der Layer-Moves verwendet.
+    /// Übernehmen der Layer-Moves verwendet.
     fn zone_allowed(&self, id: u64, x: f32, y: f32, w: f32, h: f32) -> bool {
         let Some(z) = self.ws.zones.iter().find(|z| z.id == id) else {
             return false;
@@ -14219,7 +14787,7 @@ impl App {
             30.0
         };
         let auto_h = if z.items.is_empty() {
-            // Leere Box: Platz fuer den Hinweistext, sonst wird er abgeschnitten.
+            // Leere Box: Platz für den Hinweistext, sonst wird er abgeschnitten.
             title_h + 110.0
         } else {
             title_h + 8.0 + rows as f32 * cell_h + 8.0
@@ -14227,7 +14795,7 @@ impl App {
         let h = if z.collapsed || locked {
             title_h.max(6.0)
         } else if z.h > 0.0 && s.keep_box_size {
-            // Manuelle Hoehe exakt beibehalten; bei zu kleinem Platz kann
+            // Manuelle Höhe exakt beibehalten; bei zu kleinem Platz kann
             // der Inhalt per Mausrad gescrollt werden.
             z.h.max(title_h + 40.0)
         } else {
@@ -14315,7 +14883,7 @@ impl App {
         }
         let (wl, wt, wr, wb) = monitor_work_area(10.0, 10.0, self.last_ppp.max(1.0));
         let gap = 12.0f32;
-        // Tatsaechliche Widget-Positionen freihalten, nicht nur eine Ecke.
+        // Tatsächliche Widget-Positionen freihalten, nicht nur eine Ecke.
         let ppp = self.last_ppp.max(1.0);
         for (_, wx, wy, ww, wh) in desk::widget_rects(ppp) {
             taken.push((
@@ -14325,9 +14893,9 @@ impl App {
                 wh as f32 / ppp,
             ));
         }
-        // Feines Raster: findet auch Luecken zwischen unregelmaessig
+        // Feines Raster: findet auch Lücken zwischen unregelmäßig
         // platzierten Boxen. Kein Fallback auf (40,40), damit neue Boxen
-        // niemals absichtlich ueberlappen.
+        // niemals absichtlich überlappen.
         let step = 8.0f32;
         let mut y = wt + gap;
         while y + h <= wb - gap {
@@ -14354,7 +14922,7 @@ impl App {
             return Some(spot);
         }
         // Wenn wirklich kein Platz ist, erst die vorhandenen Boxen
-        // ueberlappungsfrei anordnen und dann erneut suchen.
+        // überlappungsfrei anordnen und dann erneut suchen.
         self.arrange_boxes();
         self.free_spot_scan(w, h)
     }
@@ -14381,21 +14949,152 @@ impl App {
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or(safe);
         self.checkpoint();
+        let mut created = false;
         if let Some(z) = self.ws.zones.iter_mut().find(|z| z.id == zone_id) {
             z.items.push(Item {
                 name: folder_name.clone(),
                 path: path.to_string_lossy().to_string(),
                 kind: ItemKind::Folder,
+                color: 0,
             });
             z.sort = SortKey::Manual;
             self.status = format!("Ordner '{folder_name}' angelegt");
             self.persist();
+            created = true;
         }
+        if created {
+            // Den neuen Ordner sofort dort zeigen, wo er verwaltet wird.
+            self.sel_zone = Some(zone_id);
+            self.tab = Tab::Folders;
+        }
+    }
+
+    /// Setzt die Farbe eines Ordners. `0` stellt das System-Symbol wieder her.
+    fn set_zone_item_color(&mut self, zone_id: u64, index: usize, color: u32) {
+        let mut label = None;
+        if let Some(z) = self.ws.zones.iter_mut().find(|z| z.id == zone_id) {
+            if let Some(it) = z.items.get_mut(index) {
+                if std::path::Path::new(&it.path).is_dir() {
+                    it.kind = ItemKind::Folder;
+                }
+                if it.color != color {
+                    it.color = color;
+                    label = Some(it.name.clone());
+                }
+            }
+        }
+        if let Some(name) = label {
+            self.status = if color == 0 {
+                format!("Farbe für '{name}' zurückgesetzt")
+            } else {
+                format!("Farbe für '{name}' geändert")
+            };
+            self.persist();
+        }
+    }
+
+    /// Nimmt einen Eintrag aus der Box und legt die echte Datei bzw. den
+    /// Ordner wieder auf den Desktop. Nichts wird gelöscht.
+    fn remove_zone_item(&mut self, zone_id: u64, index: usize) {
+        let exists = self
+            .ws
+            .zones
+            .iter()
+            .find(|z| z.id == zone_id)
+            .map(|z| index < z.items.len())
+            .unwrap_or(false);
+        if !exists {
+            return;
+        }
+        self.checkpoint();
+        let mut label = String::new();
+        let mut in_store = false;
+        if let Some(z) = self.ws.zones.iter_mut().find(|z| z.id == zone_id) {
+            let mut it = z.items.remove(index);
+            label = it.name.clone();
+            in_store = std::path::Path::new(&it.path).starts_with(box_store_dir());
+            move_item_back(&mut it);
+        }
+        self.persist();
+        self.refresh_desk_icons();
+        self.status = if in_store {
+            format!("'{label}' zurück auf den Desktop gelegt")
+        } else {
+            format!("'{label}' aus der Box entfernt")
+        };
+    }
+
+    /// Benennt einen Ordner physisch um und zieht alle gespeicherten Pfade
+    /// (auch verschachtelte) nach. Vorhandene Namen werden nie überschrieben.
+    /// Fehler werden an den Dialog zurückgegeben, damit er offen bleiben kann.
+    fn rename_zone_item(
+        &mut self,
+        zone_id: u64,
+        old_path: &str,
+        new_name: &str,
+    ) -> Result<(), String> {
+        let raw = new_name.trim();
+        if raw.is_empty() {
+            let err = "Ordnername fehlt".to_string();
+            self.status = err.clone();
+            return Err(err);
+        }
+        let safe = sanitize_component(raw);
+        let old = PathBuf::from(old_path);
+        let is_folder = self
+            .ws
+            .zones
+            .iter()
+            .find(|z| z.id == zone_id)
+            .and_then(|z| z.items.iter().find(|it| it.path == old_path))
+            .map(|it| it.is_folder() || std::path::Path::new(&it.path).is_dir())
+            .unwrap_or(false);
+        if !is_folder {
+            let err = "Eintrag ist kein Ordner".to_string();
+            self.status = err.clone();
+            return Err(err);
+        }
+        if old
+            .file_name()
+            .map(|n| n.to_string_lossy() == safe)
+            .unwrap_or(false)
+        {
+            return Ok(());
+        }
+        let parent = match old.parent() {
+            Some(p) => p.to_path_buf(),
+            None => {
+                let err = "Übergeordneter Ordner fehlt".to_string();
+                self.status = err.clone();
+                return Err(err);
+            }
+        };
+        let target = parent.join(&safe);
+        let case_only = target.to_string_lossy().eq_ignore_ascii_case(&old.to_string_lossy());
+        if target.exists() && !case_only {
+            let err = format!("Name '{safe}' ist bereits vergeben");
+            self.status = err.clone();
+            return Err(err);
+        }
+        self.checkpoint();
+        if let Err(e) = std::fs::rename(&old, &target) {
+            let err = format!("Umbenennen fehlgeschlagen: {e}");
+            self.status = err.clone();
+            return Err(err);
+        }
+        let old_text = old.to_string_lossy().to_string();
+        let new_text = target.to_string_lossy().to_string();
+        record_move(&old_text, &new_text);
+        retarget_item_paths(&mut self.ws, &old_text, &new_text, &safe);
+        shell_refresh_dir(&parent);
+        self.persist();
+        self.status = format!("Ordner umbenannt in '{safe}'");
+        Ok(())
     }
 
     fn new_zone(&mut self) {
         let Some((x, y)) = self.free_spot(300.0, 220.0) else {
-            self.status = "Kein freier Platz fuer eine neue Box".to_string();
+            self.status = "Kein freier Platz für eine neue Box".to_string();
             return;
         };
         let id = self.ws.next_id;
@@ -14664,7 +15363,7 @@ impl App {
                                     } else {
                                         open_path(&it.path);
                                     }
-                                    self.status = format!("Geoeffnet: {}", it.name);
+                                    self.status = format!("Geöffnet: {}", it.name);
                                 }
                             }
                         }
@@ -14869,10 +15568,15 @@ impl App {
                     egui::pos2(cell.center().x - icon / 2.0, cell.top()),
                     egui::vec2(icon, icon),
                 );
-                let shade = match it.kind {
-                    ItemKind::Folder => Color32::from_rgb(214, 178, 92),
-                    ItemKind::Shortcut => Color32::from_rgb(140, 170, 220),
-                    ItemKind::File => Color32::from_rgb(196, 202, 212),
+                let shade = if it.color != 0 {
+                    let (r, g, b) = color_rgb(it.color);
+                    Color32::from_rgb(r, g, b)
+                } else {
+                    match it.kind {
+                        ItemKind::Folder => Color32::from_rgb(214, 178, 92),
+                        ItemKind::Shortcut => Color32::from_rgb(140, 170, 220),
+                        ItemKind::File => Color32::from_rgb(196, 202, 212),
+                    }
                 };
                 painter.rect_filled(icon_rect, Rounding::same(6.0), shade);
                 painter.rect_stroke(
@@ -14981,7 +15685,7 @@ impl App {
                     egui::Frame::popup(ui.style()).show(ui, |ui| {
                         ui.set_min_width(196.0);
                         if let Some((zid, idx)) = item {
-                            if ui.button("Oeffnen").clicked() {
+                            if ui.button("Öffnen").clicked() {
                                 action = Some(format!("open:{zid}:{idx}"));
                                 close = true;
                             }
@@ -15022,7 +15726,7 @@ impl App {
                                 action = Some("arrange".to_string());
                                 close = true;
                             }
-                            if ui.button("Dateien hinzufuegen...").clicked() {
+                            if ui.button("Dateien hinzufügen...").clicked() {
                                 action = Some(format!("add:{zid}"));
                                 close = true;
                             }
@@ -15039,9 +15743,9 @@ impl App {
                                 .unwrap_or(false);
                             if ui
                                 .button(if private {
-                                    "Privatsphaere aus"
+                                    "Privatsphäre aus"
                                 } else {
-                                    "Privatsphaere an"
+                                    "Privatsphäre an"
                                 })
                                 .clicked()
                             {
@@ -15061,7 +15765,7 @@ impl App {
                             action = Some("settings".to_string());
                             close = true;
                         }
-                        if ui.button("Ueber dieses Programm").clicked() {
+                        if ui.button("Über dieses Programm").clicked() {
                             action = Some("about".to_string());
                             close = true;
                         }
@@ -15097,7 +15801,7 @@ impl App {
                     if let Some(z) = self.ws.zones.iter().find(|z| z.id == zid) {
                         if let Some(it) = z.items.get(idx) {
                             open_path(&it.path);
-                            self.status = format!("Geoeffnet: {}", it.name);
+                            self.status = format!("Geöffnet: {}", it.name);
                         }
                     }
                 }
@@ -15109,7 +15813,7 @@ impl App {
                     if let Some(z) = self.zone_mut(zid) {
                         if idx < z.items.len() {
                             let mut it = z.items.remove(idx);
-                            // Verknuepfung zurueck auf den Desktop legen.
+                            // Verknüpfung zurück auf den Desktop legen.
                             move_item_back(&mut it);
                         }
                     }
@@ -15205,7 +15909,7 @@ impl App {
             }
             "arrange" => {
                 let n = apply_rules(&mut self.ws);
-                self.status = format!("{n} Eintraege nach Regeln verschoben");
+                self.status = format!("{n} Einträge nach Regeln verschoben");
                 self.persist();
             }
             "about" => self.show_about = true,
@@ -15286,7 +15990,7 @@ impl App {
                             self.page = Page::Boxes;
                             dismiss = true;
                         }
-                        if ui.button("Spaeter").clicked() {
+                        if ui.button("Später").clicked() {
                             dismiss = true;
                         }
                     });
@@ -15336,6 +16040,8 @@ impl App {
                                     Stroke::new(2.0_f32, Color32::WHITE),
                                 );
                             }
+                            let resp =
+                                resp.on_hover_text(SWATCH_NAMES[i % SWATCH_NAMES.len()]);
                             if resp.clicked() {
                                 self.new_box_color = i;
                             }
@@ -15410,11 +16116,11 @@ impl App {
                     ui.checkbox(&mut self.ws.settings.show_grid, "Raster anzeigen");
                     ui.add(
                         egui::Slider::new(&mut self.ws.settings.icon, 24.0..=96.0)
-                            .text("Symbolgroesse"),
+                            .text("Symbolgröße"),
                     );
                     ui.add(
                         egui::Slider::new(&mut self.ws.settings.label_size, 7.0..=22.0)
-                            .text("Beschriftungsgroesse"),
+                            .text("Beschriftungsgröße"),
                     );
                     ui.checkbox(&mut self.ws.settings.labels, "Beschriftungen anzeigen");
                     ui.checkbox(&mut self.ws.settings.auto_hide, "Beschriftung nur bei Auswahl");
@@ -15437,7 +16143,7 @@ impl App {
                             }
                         });
                     ui.separator();
-                    ui.label("Regeln – ordnen Eintraege nach Mustern in Zonen ein:");
+                    ui.label("Regeln – ordnen Einträge nach Mustern in Zonen ein:");
                     egui::ScrollArea::vertical()
                         .id_source("regeln")
                         .max_height(150.0)
@@ -15478,13 +16184,13 @@ impl App {
                     }
                         });
                     ui.horizontal(|ui| {
-                        if ui.button("Regel hinzufuegen").clicked() {
+                        if ui.button("Regel hinzufügen").clicked() {
                             self.ws.rules.push(Rule::new(RuleKind::Extension));
                             self.persist();
                         }
                         if ui.button("Regeln jetzt anwenden").clicked() {
                             let n = apply_rules(&mut self.ws);
-                            self.status = format!("{n} Eintraege nach Regeln verschoben");
+                            self.status = format!("{n} Einträge nach Regeln verschoben");
                             self.persist();
                         }
                     });
@@ -15503,7 +16209,7 @@ impl App {
                         self.persist();
                     }
                 });
-            // Beim Schliessen die zuletzt geaenderten Regler sichern; das
+            // Beim Schließen die zuletzt geänderten Regler sichern; das
             // Original speichert ebenfalls automatisch.
             if !open {
                 self.persist();
@@ -15513,7 +16219,7 @@ impl App {
 
         if self.show_about {
             let mut open = self.show_about;
-            egui::Window::new("Ueber dieses Programm")
+            egui::Window::new("Über dieses Programm")
                 .open(&mut open)
                 .resizable(false)
                 .show(ctx, |ui| {
@@ -15526,7 +16232,7 @@ impl App {
                     ui.label("ohne Werbung, ohne Konto, ohne Netzverbindung.");
                     ui.separator();
                     ui.label("Daten liegen unter %APPDATA%\\EasyDesk:");
-                    ui.label("config.ini fuer das Aussehen je Box, zonen.json fuer die Eintraege.");
+                    ui.label("config.ini für das Aussehen je Box, zonen.json für die Einträge.");
                 });
             self.show_about = open;
         }
@@ -15598,7 +16304,7 @@ impl App {
         if let Some(zid) = self.add_for {
             let mut open = true;
             let mut submit = false;
-            egui::Window::new("Dateien hinzufuegen")
+            egui::Window::new("Dateien hinzufügen")
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut open)
@@ -15609,7 +16315,7 @@ impl App {
                             .desired_rows(3)
                             .desired_width(420.0),
                     );
-                    if ui.button("Hinzufuegen").clicked() {
+                    if ui.button("Hinzufügen").clicked() {
                         submit = true;
                     }
                 });
@@ -15630,7 +16336,7 @@ impl App {
                     }
                 }
                 if n > 0 {
-                    self.status = format!("{} Eintraege hinzugefuegt", n);
+                    self.status = format!("{} Einträge hinzugefügt", n);
                     self.persist();
                 }
                 self.add_for = None;
@@ -15657,7 +16363,7 @@ impl App {
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                         submit = true;
                     }
-                    if ui.button("Uebernehmen").clicked() {
+                    if ui.button("Übernehmen").clicked() {
                         submit = true;
                     }
                 });
@@ -15713,10 +16419,60 @@ impl App {
                 self.new_folder_name.clear();
             }
         }
+        if let Some((zid, old_path)) = self.rename_item_for.clone() {
+            let mut open = true;
+            let mut submit = false;
+            egui::Window::new("Ordner umbenennen")
+                .collapsible(false)
+                .resizable(false)
+                .open(&mut open)
+                .show(ctx, |ui| {
+                    ui.label("Neuer Name des Ordners:");
+                    let r = ui.text_edit_singleline(&mut self.rename_item_text);
+                    if self.rename_item_focus {
+                        r.request_focus();
+                        self.rename_item_focus = false;
+                    }
+                    if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        submit = true;
+                    }
+                    if !self.rename_item_error.is_empty() {
+                        ui.label(
+                            egui::RichText::new(&self.rename_item_error)
+                                .size(10.5)
+                                .color(Color32::from_rgb(240, 130, 130)),
+                        );
+                    }
+                    if ui.button("Übernehmen").clicked() {
+                        submit = true;
+                    }
+                });
+            if submit {
+                let name = self.rename_item_text.clone();
+                match self.rename_zone_item(zid, &old_path, &name) {
+                    Ok(()) => {
+                        self.rename_item_for = None;
+                        self.rename_item_focus = false;
+                        self.rename_item_error.clear();
+                        self.rename_item_text.clear();
+                    }
+                    Err(err) => {
+                        self.rename_item_error = err;
+                        self.rename_item_focus = true;
+                    }
+                }
+            }
+            if !open {
+                self.rename_item_for = None;
+                self.rename_item_focus = false;
+                self.rename_item_error.clear();
+                self.rename_item_text.clear();
+            }
+        }
     }
 
     // -----------------------------------------------------------------------
-    // Neue Einstellungsoberflaeche (an die Original-Screenshots angelehnt)
+    // Neue Einstellungsoberfläche (an die Original-Screenshots angelehnt)
     // -----------------------------------------------------------------------
 
     fn apply_style(&self, ctx: &egui::Context) {
@@ -15742,7 +16498,7 @@ impl App {
     fn sidebar(&mut self, ctx: &egui::Context) {
         // Responsiv: Bei schmalen Fenstern bleibt eine kompakte Icon-Leiste,
         // damit dem Inhalt genug Platz bleibt. Bei niedrigen Fenstern scrollt
-        // die Navigation ueber einem festen Fussbereich, statt Eintraege
+        // die Navigation über einem festen Fußbereich, statt Einträge
         // abzuschneiden.
         let screen = ctx.screen_rect();
         let compact = screen.width() < 780.0;
@@ -15755,7 +16511,7 @@ impl App {
         } else {
             112.0
         };
-        // Seitenwechsel von aussen (Befehlspalette) einmalig sichtbar scrollen.
+        // Seitenwechsel von außen (Befehlspalette) einmalig sichtbar scrollen.
         let page_changed = self.nav_page != Some(self.page);
         self.nav_page = Some(self.page);
         egui::SidePanel::left("navigation")
@@ -15767,11 +16523,11 @@ impl App {
                     .inner_margin(egui::Margin::symmetric(0.0, 10.0)),
             )
             .show(ctx, |ui| {
-                // Fussbereich am unteren Rand reservieren und die Navigation
+                // Fußbereich am unteren Rand reservieren und die Navigation
                 // in den verbleibenden Bereich legen. Bewusst mit expliziten
-                // Recten: eine verschachtelte Bottom-Panel wuerde bei der
-                // Top-Down-Anordnung die Hoehe nicht verkleinern, sodass die
-                // Scrollarea den Fussbereich ueberdecken koennte.
+                // Recten: eine verschachtelte Bottom-Panel würde bei der
+                // Top-Down-Anordnung die Höhe nicht verkleinern, sodass die
+                // Scrollarea den Fußbereich überdecken könnte.
                 let full = ui.available_rect_before_wrap();
                 let footer_top = (full.bottom() - footer_h).max(full.top());
                 let footer_rect = Rect::from_min_max(
@@ -15784,8 +16540,8 @@ impl App {
                 );
                 ui.allocate_ui_at_rect(nav_rect, |ui| {
                     // Schmale, dauerhaft sichtbare Leiste: egui blendet
-                    // Scrollbars sonst erst beim Ueberfahren ein, sodass bei
-                    // kurzen Fenstern nicht erkennbar waere, dass weitere
+                    // Scrollbars sonst erst beim Überfahren ein, sodass bei
+                    // kurzen Fenstern nicht erkennbar wäre, dass weitere
                     // Seiten darunter liegen.
                     {
                         let scroll = &mut ui.style_mut().spacing.scroll;
@@ -15851,13 +16607,13 @@ impl App {
                                             .frame(false),
                                         )
                                         .on_hover_text(
-                                            "Beendet EasyDesk und legt alle Box-Symbole zurueck auf den Desktop.",
+                                            "Beendet EasyDesk und legt alle Box-Symbole zurück auf den Desktop.",
                                         )
                                         .clicked()
                                     {
                                         if self.drive_move_busy {
                                             self.status =
-                                                "Duplikat-Aktion laeuft noch. Bitte abwarten oder abbrechen."
+                                                "Duplikat-Aktion läuft noch. Bitte abwarten oder abbrechen."
                                                     .to_string();
                                         } else {
                                             tray::remove();
@@ -15878,7 +16634,7 @@ impl App {
         let (rect, resp) =
             ui.allocate_exact_size(egui::vec2(ui.available_width(), height), Sense::click());
         if scroll_to {
-            // Nur nach einem Wechsel von aussen: beim Klicken ist der
+            // Nur nach einem Wechsel von außen: beim Klicken ist der
             // Eintrag bereits sichtbar, und manuelles Scrollen bleibt frei.
             ui.scroll_to_rect(rect, None);
         }
@@ -15915,7 +16671,7 @@ impl App {
                 color,
             );
         }
-        // Tooltip haelt den Seitennamen auch dann erreichbar, wenn die
+        // Tooltip hält den Seitennamen auch dann erreichbar, wenn die
         // Leiste kompakt nur Icons zeigt.
         let resp = if compact {
             resp.on_hover_text(page.label())
@@ -15999,7 +16755,7 @@ impl App {
                     }
                     // Restbreite der aktuellen Zeile aus der letzten Knopfkante
                     // bestimmen. `available_width` liefert im Umbruch-Layout
-                    // immer die volle Zeilenbreite und wuerde das Suchfeld am
+                    // immer die volle Zeilenbreite und würde das Suchfeld am
                     // rechten Rand abschneiden.
                     let clear_reserve = if self.search.is_empty() { 0.0 } else { 26.0 };
                     let remaining = (ui.max_rect().right()
@@ -16010,7 +16766,7 @@ impl App {
                         (remaining - clear_reserve).min(230.0)
                     } else {
                         ui.end_row();
-                        (ui.available_width() - clear_reserve).min(230.0)
+                        (ui.available_width() - clear_reserve).max(120.0)
                     };
                     let search_resp = ui.add(
                         egui::TextEdit::singleline(&mut self.search)
@@ -16065,7 +16821,7 @@ impl App {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(
                             egui::RichText::new(format!(
-                                "Update v{version} verfuegbar."
+                                "Update v{version} verfügbar."
                             ))
                             .size(11.5)
                             .strong()
@@ -16073,7 +16829,7 @@ impl App {
                         );
                         ui.label(
                             egui::RichText::new(
-                                "SHA256-gepruefte Installation ueber die Update-Seite.",
+                                "SHA256-geprüfte Installation über die Update-Seite.",
                             )
                             .size(9.5)
                             .color(TEXT_DIM),
@@ -16127,6 +16883,7 @@ impl App {
         }
         match self.tab {
             Tab::Box => self.box_tab(ui),
+            Tab::Folders => self.folders_tab(ui),
             Tab::Appearance => self.appearance_tab(ui),
             Tab::Organization => self.organization_tab(ui),
             Tab::QuickActions => self.quick_actions_tab(ui),
@@ -16260,7 +17017,7 @@ impl App {
                         );
                     });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.small_button("Oeffnen").clicked() {
+                        if ui.small_button("Öffnen").clicked() {
                             open_path_now = Some(path.clone());
                         }
                         if *zid != 0 && ui.small_button("Box zeigen").clicked() {
@@ -16286,7 +17043,7 @@ impl App {
 
         if let Some(p) = open_path_now {
             if open_path(&p) {
-                self.status = format!("Geoeffnet: {p}");
+                self.status = format!("Geöffnet: {p}");
             }
         }
         if let Some(zid) = show_box {
@@ -16423,7 +17180,7 @@ impl App {
             if !ai_ready {
                 ui.label(
                     egui::RichText::new(
-                        "KI-Suche: lokale KI unter KI aktivieren und ein lokales Modell waehlen; \
+                        "KI-Suche: lokale KI unter KI aktivieren und ein lokales Modell wählen; \
                          Cloud-Tags werden abgelehnt.",
                     )
                     .size(10.0)
@@ -16489,7 +17246,7 @@ impl App {
                 egui::RichText::new(
                     "Nur mit aktivierter OCR werden Bild-Scans und PDFs ohne Textlayer \
                      inhaltlich gelesen. Der einmalige Download kommt von HuggingFace/Microsoft; \
-                     danach laeuft die OCR lokal. Modell-Lizenz: OCRia-nano-1 (LlamaIndex).",
+                     danach läuft die OCR lokal. Modell-Lizenz: OCRia-nano-1 (LlamaIndex).",
                 )
                 .size(10.0)
                 .color(TEXT_DIM),
@@ -16531,7 +17288,7 @@ impl App {
         if self.doc_results.is_empty() {
             ui.label(
                 egui::RichText::new(
-                    "Noch keine Treffer. Suchbegriff eingeben und Suchen druecken.",
+                    "Noch keine Treffer. Suchbegriff eingeben und Suchen drücken.",
                 )
                 .size(12.0)
                 .color(TEXT_DIM),
@@ -16581,7 +17338,7 @@ impl App {
                         ui.with_layout(
                             egui::Layout::right_to_left(egui::Align::Center),
                             |ui| {
-                                if ui.small_button("Oeffnen").clicked() {
+                                if ui.small_button("Öffnen").clicked() {
                                     open_now = Some(hit.path.clone());
                                 }
                                 if ui.small_button("Im Explorer").clicked() {
@@ -16596,7 +17353,7 @@ impl App {
         }
         if let Some(path) = open_now {
             if open_path(&path) {
-                self.status = format!("Geoeffnet: {path}");
+                self.status = format!("Geöffnet: {path}");
             }
         }
         if let Some(path) = reveal_now {
@@ -16614,7 +17371,7 @@ impl App {
         match start_document_search(&query, &self.ws.settings) {
             Ok(()) => {
                 self.doc_results.clear();
-                self.doc_status = format!("Suche nach \u{201E}{query}\u{201C} laeuft ...");
+                self.doc_status = format!("Suche nach \u{201E}{query}\u{201C} läuft ...");
                 self.doc_busy = true;
             }
             Err(e) => self.doc_status = e,
@@ -16634,7 +17391,7 @@ impl App {
         }
         if self.ws.settings.ai_model.to_lowercase().contains("cloud") {
             self.doc_ai_status =
-                "Cloud-Modelle sind nicht erlaubt. Unter KI ein lokales Modell waehlen."
+                "Cloud-Modelle sind nicht erlaubt. Unter KI ein lokales Modell wählen."
                     .to_string();
             return;
         }
@@ -16691,7 +17448,7 @@ impl App {
                     self.start_documents_search_ui();
                 }
                 Err(e) => {
-                    self.doc_ai_status = format!("KI-Suche nicht moeglich: {e}");
+                    self.doc_ai_status = format!("KI-Suche nicht möglich: {e}");
                 }
             }
         }
@@ -16734,12 +17491,12 @@ impl App {
                                 .sum();
                             self.status = if report.groups.is_empty() {
                                 format!(
-                                    "Laufwerkssuche: {} Dateien geprueft, keine Duplikate.",
+                                    "Laufwerkssuche: {} Dateien geprüft, keine Duplikate.",
                                     report.scanned
                                 )
                             } else {
                                 format!(
-                                    "Laufwerkssuche: {} Gruppen, {} doppelte Dateien, {} moeglich.",
+                                    "Laufwerkssuche: {} Gruppen, {} doppelte Dateien, {} möglich.",
                                     report.groups.len(),
                                     duplicates,
                                     human_size(reclaim)
@@ -16795,12 +17552,12 @@ impl App {
                             };
                             self.status = match report.mode {
                                 DriveDupAction::Collect => format!(
-                                    "{} Duplikate nach {} verschoben, {} uebersprungen, {} Fehler{}.",
+                                    "{} Duplikate nach {} verschoben, {} übersprungen, {} Fehler{}.",
                                     report.moved, report.target, report.skipped, report.errors,
                                     cancelled
                                 ),
                                 DriveDupAction::Recycle => format!(
-                                    "{} Duplikate in den Papierkorb, {} uebersprungen, {} Fehler{}.",
+                                    "{} Duplikate in den Papierkorb, {} übersprungen, {} Fehler{}.",
                                     report.moved, report.skipped, report.errors, cancelled
                                 ),
                             };
@@ -16854,7 +17611,7 @@ impl App {
                     match result {
                         Ok(report) => {
                             self.status = format!(
-                                "Sicherung: {} Dateien wiederhergestellt, {} uebersprungen, {} Fehler{}.",
+                                "Sicherung: {} Dateien wiederhergestellt, {} übersprungen, {} Fehler{}.",
                                 report.restored,
                                 report.skipped,
                                 report.errors,
@@ -16885,11 +17642,11 @@ impl App {
                     match result {
                         Ok(Some(info)) => {
                             self.update_status = format!(
-                                "Version {} ist verfuegbar (installiert: {}).",
+                                "Version {} ist verfügbar (installiert: {}).",
                                 info.version,
                                 env!("CARGO_PKG_VERSION")
                             );
-                            self.status = format!("Update {} verfuegbar", info.version);
+                            self.status = format!("Update {} verfügbar", info.version);
                             self.update_info = Some(info);
                             self.update_ready = None;
                             self.update_error.clear();
@@ -16905,7 +17662,7 @@ impl App {
                         }
                         Err(e) => {
                             self.update_error = e.clone();
-                            self.update_status = format!("Update-Pruefung: {e}");
+                            self.update_status = format!("Update-Prüfung: {e}");
                         }
                     }
                 }
@@ -16924,7 +17681,7 @@ impl App {
                     match result {
                         Ok(ready) => {
                             self.update_status = format!(
-                                "Update {} heruntergeladen und per SHA256 geprueft.",
+                                "Update {} heruntergeladen und per SHA256 geprüft.",
                                 ready.version
                             );
                             self.update_ready = Some(ready);
@@ -16939,7 +17696,7 @@ impl App {
             }
         }
 
-        // Auch bei lange laufender App einmal taeglich pruefen.
+        // Auch bei lange laufender App einmal täglich prüfen.
         if self.shot_path.is_none()
             && self.ws.settings.update_check
             && !self.update_busy
@@ -16957,10 +17714,10 @@ impl App {
         section_title(ui, "Updates");
         ui.label(
             egui::RichText::new(
-                "EasyDesk prueft die neueste Veroeffentlichung im oeffentlichen \
-                 GitHub-Repository. Uebertragen wird nur die Abfrage an \
+                "EasyDesk prüft die neueste Veröffentlichung im öffentlichen \
+                 GitHub-Repository. Übertragen wird nur die Abfrage an \
                  api.github.com; es gibt keine Telemetrie. Vor der Installation \
-                 wird die EXE per SHA256 geprueft.",
+                 wird die EXE per SHA256 geprüft.",
             )
             .size(12.0)
             .color(TEXT_DIM),
@@ -16982,10 +17739,10 @@ impl App {
                     .color(TEXT_DIM),
             );
             ui.horizontal_wrapped(|ui| {
-                if ui.small_button("Repository oeffnen").clicked() {
+                if ui.small_button("Repository öffnen").clicked() {
                     let _ = open_path("https://github.com/mlnc21/EasyDesk");
                 }
-                if ui.small_button("Release-Seite oeffnen").clicked() {
+                if ui.small_button("Release-Seite öffnen").clicked() {
                     let _ = open_path(&format!(
                         "https://github.com/{UPDATE_REPO}/releases"
                     ));
@@ -16996,7 +17753,7 @@ impl App {
             if ui
                 .checkbox(
                     &mut auto,
-                    "Beim Start hoechstens einmal taeglich nach Updates suchen",
+                    "Beim Start höchstens einmal täglich nach Updates suchen",
                 )
                 .changed()
             {
@@ -17042,7 +17799,7 @@ impl App {
             card(ui, |ui| {
                 ui.label(
                     egui::RichText::new(format!(
-                        "Version {} ist verfuegbar",
+                        "Version {} ist verfügbar",
                         info.version
                     ))
                     .size(13.0)
@@ -17052,7 +17809,7 @@ impl App {
                 if !info.published_at.is_empty() {
                     ui.label(
                         egui::RichText::new(format!(
-                            "Veroeffentlicht: {}",
+                            "Veröffentlicht: {}",
                             info.published_at
                         ))
                         .size(9.5)
@@ -17155,7 +17912,7 @@ impl App {
                     ui.label(
                         egui::RichText::new(format!(
                             "EasyDesk wird beendet. Die neue EXE {} ({}) ersetzt \
-                             die aktuelle Datei und startet anschliessend \
+                             die aktuelle Datei und startet anschließend \
                              automatisch. Bei einem Fehler bleibt die bisherige \
                              Version erhalten.",
                             ready.version, ready.tag
@@ -17200,10 +17957,10 @@ impl App {
             ui.label(
                 egui::RichText::new(
                     "Nur HTTPS zu GitHub (mlnc21/EasyDesk). Downloads werden auf \
-                     die erwartete Release-URL begrenzt und muessen die \
-                     veroeffentlichte SHA256 erfuellen. Es werden keine Daten \
+                     die erwartete Release-URL begrenzt und müssen die \
+                     veröffentlichte SHA256 erfüllen. Es werden keine Daten \
                      hochgeladen. Die Release-EXE ist nicht code-signiert; die \
-                     Pruefsumme bindet sie an das GitHub-Release.",
+                     Prüfsumme bindet sie an das GitHub-Release.",
                 )
                 .size(10.0)
                 .color(TEXT_DIM),
@@ -17238,8 +17995,33 @@ impl App {
         Ok(())
     }
 
+    fn ensure_wallpaper_preview(&mut self, ctx: &egui::Context) {
+        let path = self.wallpaper_path.trim().to_string();
+        if path == self.wallpaper_preview_path {
+            return;
+        }
+        self.wallpaper_preview_path = path.clone();
+        self.wallpaper_preview = None;
+        self.wallpaper_preview_error.clear();
+        if path.is_empty() {
+            return;
+        }
+        match load_wallpaper_preview(&path) {
+            Ok(image) => {
+                let texture = ctx.load_texture(
+                    format!("wallpaper-preview-{path}"),
+                    image,
+                    egui::TextureOptions::LINEAR,
+                );
+                self.wallpaper_preview = Some(texture);
+            }
+            Err(e) => self.wallpaper_preview_error = e,
+        }
+    }
+
     fn wallpaper_page(&mut self, ui: &mut egui::Ui) {
         section_title(ui, "Hintergrundbilder");
+        self.ensure_wallpaper_preview(ui.ctx());
         ui.label(
             egui::RichText::new(
                 "Eine lokale Bilddatei als Windows-Hintergrund setzen. \
@@ -17251,14 +18033,21 @@ impl App {
         ui.add_space(10.0);
         card(ui, |ui| {
             ui.label(egui::RichText::new("Aktuelles Bild").size(11.0).color(TEXT_DIM));
-            if self.wallpaper_path.is_empty() {
+            if let Some(texture) = &self.wallpaper_preview {
+                let max_w = ui.available_width().min(480.0);
+                let size = texture.size_vec2();
+                let scale = (max_w / size.x.max(1.0)).min(1.0);
+                ui.add(egui::Image::new((texture.id(), size * scale)));
+            } else if !self.wallpaper_preview_error.is_empty() {
+                ui.label(
+                    egui::RichText::new(&self.wallpaper_preview_error)
+                        .size(10.5)
+                        .color(Color32::from_rgb(235, 150, 120)),
+                );
+            } else if self.wallpaper_path.trim().is_empty() {
                 ui.label("Windows-Standard oder noch nicht gesetzt");
             } else {
-                ui.label(
-                    egui::RichText::new(ellipsize(&self.wallpaper_path, 90))
-                        .size(11.0)
-                        .color(TEXT),
-                );
+                ui.label("Keine Vorschau verfügbar.");
             }
             ui.add_space(8.0);
             ui.label(egui::RichText::new("Bildpfad").size(11.0).color(TEXT_DIM));
@@ -17268,7 +18057,7 @@ impl App {
                     .desired_width(480.0),
             );
             ui.add_space(8.0);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if ui
                     .add(
                         egui::Button::new("Als Hintergrund setzen")
@@ -17286,14 +18075,30 @@ impl App {
                         self.status = "Hintergrund konnte nicht gesetzt werden".to_string();
                     }
                 }
-                if ui.button("Aktuellen Pfad uebernehmen").clicked() {
+                if ui
+                    .button("Aktuellen Pfad übernehmen")
+                    .on_hover_text(
+                        "Setzt den Pfad auf das aktuell in Windows gesetzte Hintergrundbild.",
+                    )
+                    .clicked()
+                {
                     self.wallpaper_path = current_wallpaper();
+                }
+                if ui
+                    .button("Im Explorer anzeigen")
+                    .on_hover_text("Öffnet den Ordner mit dem ausgewählten Bild")
+                    .clicked()
+                {
+                    let p = self.wallpaper_path.trim();
+                    if !p.is_empty() {
+                        reveal_in_explorer(p);
+                    }
                 }
             });
             ui.add_space(4.0);
             ui.label(
                 egui::RichText::new(
-                    "Unterstuetzte Formate richten sich nach Windows (JPG, PNG, BMP).",
+                    "Unterstützte Formate richten sich nach Windows (JPG, PNG, BMP).",
                 )
                 .size(10.5)
                 .color(TEXT_DIM),
@@ -17361,12 +18166,6 @@ impl App {
                     )
                     .changed();
             }
-            changed |= ui
-                .checkbox(
-                    &mut settings.widget_dancer,
-                    "Tanzende Silhouette (Gag, verschiebbar)",
-                )
-                .changed();
             if settings.widget_notes {
                 ui.add_space(6.0);
                 ui.label(egui::RichText::new("Notiztext").size(11.0).color(TEXT_DIM));
@@ -17401,8 +18200,8 @@ impl App {
         section_title(ui, "Personalisierung");
         ui.label(
             egui::RichText::new(
-                "Aussehen der Boxen und des Hintergrunds. Aenderungen wirken sofort \
-                 auf dem Desktop.",
+                "Global für alle Boxen: Farben, Symbole und Hintergrund. \
+                 Änderungen wirken sofort auf dem Desktop.",
             )
             .size(12.5)
             .color(TEXT_DIM),
@@ -17436,7 +18235,7 @@ impl App {
                     .color(TEXT),
             );
             ui.horizontal_wrapped(|ui| {
-                for rgb in SWATCHES.iter() {
+                for (i, rgb) in SWATCHES.iter().enumerate() {
                     let color = Color32::from_rgb(
                         (rgb >> 16) as u8,
                         (rgb >> 8) as u8,
@@ -17445,6 +18244,7 @@ impl App {
                     let (r, resp) =
                         ui.allocate_exact_size(egui::vec2(24.0, 24.0), Sense::click());
                     ui.painter().rect_filled(r, Rounding::same(5.0), color);
+                    let resp = resp.on_hover_text(SWATCH_NAMES[i % SWATCH_NAMES.len()]);
                     if resp.clicked() {
                         frame = Some(*rgb);
                     }
@@ -17452,7 +18252,7 @@ impl App {
             });
             ui.add_space(8.0);
             ui.label(
-                egui::RichText::new("Durchsichtigkeit des Box-Koerpers")
+                egui::RichText::new("Durchsichtigkeit des Box-Körpers")
                     .size(12.0)
                     .color(TEXT),
             );
@@ -17468,7 +18268,7 @@ impl App {
             }
             ui.label(
                 egui::RichText::new(
-                    "Das Hintergrundbild scheint durch den Koerper; Symbole und \
+                    "Das Hintergrundbild scheint durch den Körper; Symbole und \
                      Beschriftungen bleiben deckend.",
                 )
                 .size(10.5)
@@ -17483,7 +18283,7 @@ impl App {
                 .add(
                     egui::Slider::new(&mut settings.icon, 24.0..=96.0)
                         .suffix(" px")
-                        .text("Symbolgroesse"),
+                        .text("Symbolgröße"),
                 )
                 .changed()
             {
@@ -17534,8 +18334,8 @@ impl App {
         card(ui, |ui| {
             ui.label(
                 egui::RichText::new(
-                    "Hinweis: Taskleiste, Startmenue und Mauszeiger sind Windows-Systemteile. \
-                     EasyDesk veraendert sie nicht, sondern nur die eigenen Boxen und Widgets.",
+                    "Hinweis: Taskleiste, Startmenü und Mauszeiger sind Windows-Systemteile. \
+                     EasyDesk verändert sie nicht, sondern nur die eigenen Boxen und Widgets.",
                 )
                 .size(10.5)
                 .color(TEXT_DIM),
@@ -17556,7 +18356,7 @@ impl App {
             card(ui, |ui| {
                 ui.label(
                     egui::RichText::new(
-                        "iTop Easy Desktop laeuft noch. Bitte die Original-App beenden, \
+                        "iTop Easy Desktop läuft noch. Bitte die Original-App beenden, \
                          damit EasyDesk seine eigenen Boxen und Symbole anzeigen kann.",
                     )
                     .size(12.0)
@@ -17588,7 +18388,7 @@ impl App {
                         .clicked()
                     {
                         let n = self.import_desktop();
-                        self.status = format!("{n} Desktop-Symbole uebernommen");
+                        self.status = format!("{n} Desktop-Symbole übernommen");
                     }
                     if ui.button("Leere Box anlegen").clicked() {
                         self.create_dialog = true;
@@ -17661,7 +18461,7 @@ impl App {
                 if ui
                     .add(
                         egui::Button::new(
-                            egui::RichText::new("+  Eine Box hinzufuegen").size(12.5),
+                            egui::RichText::new("+  Eine Box hinzufügen").size(12.5),
                         )
                         .fill(Color32::TRANSPARENT)
                         .stroke(Stroke::new(1.0_f32, Color32::from_rgb(90, 90, 120)))
@@ -17682,14 +18482,14 @@ impl App {
                     self.checkpoint();
                     let n = self.import_desktop();
                     self.status = if n > 0 {
-                        format!("{n} Desktop-Symbole in die Box 'Desktop' uebernommen")
+                        format!("{n} Desktop-Symbole in die Box 'Desktop' übernommen")
                     } else {
                         "Keine neuen Desktop-Symbole gefunden".to_string()
                     };
                 }
                 if ui
-                    .button("Alle Symbole zurueck auf den Desktop")
-                    .on_hover_text("Leert alle Boxen und legt die Elemente auf den Desktop zurueck")
+                    .button("Alle Symbole zurück auf den Desktop")
+                    .on_hover_text("Leert alle Boxen und legt die Elemente auf den Desktop zurück")
                     .clicked()
                 {
                     self.restore_all_to_desktop();
@@ -17697,8 +18497,8 @@ impl App {
                 let can_undo =
                     !self.undo_stack.is_empty() || self.pending_history.is_some();
                 if ui
-                    .add_enabled(can_undo, egui::Button::new("Rueckgaengig"))
-                    .on_hover_text("Letzte Aktion rueckgaengig machen (Strg+Z)")
+                    .add_enabled(can_undo, egui::Button::new("Rückgängig"))
+                    .on_hover_text("Letzte Aktion rückgängig machen (Strg+Z)")
                     .clicked()
                 {
                     self.undo_last();
@@ -17708,7 +18508,7 @@ impl App {
                         !self.redo_stack.is_empty(),
                         egui::Button::new("Wiederholen"),
                     )
-                    .on_hover_text("Rueckgaengig gemachte Aktion wiederholen (Strg+Y)")
+                    .on_hover_text("Rückgängig gemachte Aktion wiederholen (Strg+Y)")
                     .clicked()
                 {
                     self.redo_last();
@@ -17724,7 +18524,7 @@ impl App {
                     }
                 }
                 if ui
-                    .button("Sicherung zurueckspielen")
+                    .button("Sicherung zurückspielen")
                     .on_hover_text("Letzte EasyDesk-Sicherung vom Desktop wiederherstellen")
                     .clicked()
                 {
@@ -17753,7 +18553,7 @@ impl App {
                 });
             }
             ui.label(
-                egui::RichText::new("Liest Dateien, Ordner und Verknuepfungen von Desktop und Public\\Desktop.")
+                egui::RichText::new("Liest Dateien, Ordner und Verknüpfungen von Desktop und Public\\Desktop.")
                     .size(10.5)
                     .color(TEXT_DIM),
             );
@@ -17784,15 +18584,147 @@ impl App {
         self.appearance_panel(ui);
     }
 
+    fn folders_tab(&mut self, ui: &mut egui::Ui) {
+        section_title(ui, "Ordner verwalten");
+        ui.label(
+            egui::RichText::new(
+                "Echte Ordner in der ausgewählten Box anlegen, umbenennen, \
+                 einfärben und auf den Desktop zurücklegen.",
+            )
+            .size(12.5)
+            .color(TEXT_DIM),
+        );
+        ui.add_space(10.0);
+        let Some(id) = self.selected_zone() else {
+            card(ui, |ui| {
+                ui.label("Noch keine Box ausgewählt.");
+                if ui.button("Zu den Boxen").clicked() {
+                    self.tab = Tab::Box;
+                }
+            });
+            return;
+        };
+        self.folder_manager(ui, id);
+    }
+
     fn appearance_tab(&mut self, ui: &mut egui::Ui) {
         section_title(ui, "Erscheinungsbild");
         ui.label(
-            egui::RichText::new("Farbe, Transparenz und Titel der ausgewaehlten Box.")
+            egui::RichText::new(
+                "Nur diese Box: Farbe, Transparenz, Titel und erweiterte Optionen.",
+            )
                 .size(12.5)
                 .color(TEXT_DIM),
         );
         ui.add_space(10.0);
         self.appearance_panel(ui);
+    }
+
+    /// Verwaltung der echten Ordner in einer Box: anlegen, öffnen,
+    /// umbenennen, einfärben und zurück auf den Desktop legen.
+    fn folder_manager(&mut self, ui: &mut egui::Ui, zone_id: u64) {
+        let folders: Vec<(usize, String, String, u32)> = match self
+            .ws
+            .zones
+            .iter()
+            .find(|z| z.id == zone_id)
+        {
+            Some(z) => z
+                .items
+                .iter()
+                .enumerate()
+                .filter(|(_, it)| it.is_folder())
+                .map(|(i, it)| (i, it.name.clone(), it.path.clone(), it.color))
+                .collect(),
+            None => return,
+        };
+        let mut action: Option<FolderUiAction> = None;
+        let card_width = ui.available_width();
+        card(ui, |ui| {
+            ui.set_min_width((card_width - 44.0).max(320.0));
+            ui.horizontal_wrapped(|ui| {
+                ui.label(
+                    egui::RichText::new("Ordner in dieser Box")
+                        .size(13.0)
+                        .strong()
+                        .color(TEXT),
+                );
+                if ui.button("Neuer Ordner").clicked() {
+                    action = Some(FolderUiAction::New);
+                }
+            });
+            ui.label(
+                egui::RichText::new(
+                    "Dateien aus einer Box oder vom Desktop auf den Ordner ziehen. \
+                     Der Farbpunkt wechselt die Farbe; das Menü \"Farbe\" bietet alle Farben.",
+                )
+                .size(10.0)
+                .color(TEXT_DIM),
+            );
+            if folders.is_empty() {
+                ui.add_space(4.0);
+                ui.label(
+                    egui::RichText::new("Noch kein Ordner in dieser Box.")
+                        .size(11.0)
+                        .color(TEXT_DIM),
+                );
+                return;
+            }
+            let wide = card_width >= 600.0;
+            if wide {
+                egui::Grid::new("folder-manager-grid")
+                    .num_columns(6)
+                    .spacing([10.0, 8.0])
+                    .show(ui, |ui| {
+                        for (idx, name, path, color) in &folders {
+                            folder_manager_row(
+                                ui, *idx, name, path, *color, true, &mut action,
+                            );
+                            ui.end_row();
+                        }
+                    });
+            } else {
+                for (idx, name, path, color) in &folders {
+                    ui.add_space(6.0);
+                    ui.horizontal_wrapped(|ui| {
+                        folder_manager_row(
+                            ui, *idx, name, path, *color, false, &mut action,
+                        );
+                    });
+                }
+            }
+        });
+        match action {
+            Some(FolderUiAction::New) => {
+                self.new_folder_for = Some(zone_id);
+                self.new_folder_name = "Neuer Ordner".to_string();
+                self.new_folder_focus = true;
+            }
+            Some(FolderUiAction::Open(path)) => {
+                reveal_in_explorer(&path);
+            }
+            Some(FolderUiAction::Rename(idx)) => {
+                if let Some(it) = self
+                    .ws
+                    .zones
+                    .iter()
+                    .find(|z| z.id == zone_id)
+                    .and_then(|z| z.items.get(idx))
+                {
+                    self.rename_item_for = Some((zone_id, it.path.clone()));
+                    self.rename_item_text = it.name.clone();
+                    self.rename_item_focus = true;
+                    self.rename_item_error.clear();
+                }
+            }
+            Some(FolderUiAction::Remove(idx)) => {
+                self.remove_zone_item(zone_id, idx);
+            }
+            Some(FolderUiAction::Color(idx, color)) => {
+                self.set_zone_item_color(zone_id, idx, color);
+            }
+            None => {}
+        }
     }
 
     fn appearance_panel(&mut self, ui: &mut egui::Ui) {
@@ -17803,7 +18735,7 @@ impl App {
             None => {
                 card(ui, |ui| {
                     ui.label("Noch keine Box vorhanden. Lege zuerst eine Box an.");
-                    if ui.button("Eine Box hinzufuegen").clicked() {
+                    if ui.button("Eine Box hinzufügen").clicked() {
                         self.create_dialog = true;
                     }
                 });
@@ -17823,7 +18755,7 @@ impl App {
         card(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.vertical(|ui| {
-                    ui.label(egui::RichText::new("Ausgewaehlte Box").size(11.0).color(TEXT_DIM));
+                    ui.label(egui::RichText::new("Ausgewählte Box").size(11.0).color(TEXT_DIM));
                     let field_w = ui.available_width().min(260.0).max(140.0);
                     if ui
                         .add(
@@ -17836,7 +18768,7 @@ impl App {
                         changed = true;
                     }
                 });
-                if ui.button("Eintraege...").clicked() {
+                if ui.button("Einträge...").clicked() {
                     open_add = true;
                 }
                 if ui
@@ -17939,7 +18871,7 @@ impl App {
             self.checkpoint();
             if let Some(pos) = self.ws.zones.iter().position(|z| z.id == id) {
                 let mut z = self.ws.zones.remove(pos);
-                // Inhalt der geloeschten Box zurueck auf den Desktop.
+                // Inhalt der gelöschten Box zurück auf den Desktop.
                 for it in &mut z.items {
                     move_item_back(it);
                 }
@@ -17951,8 +18883,8 @@ impl App {
     }
 
     fn build_cleanup_report(&mut self) -> CleanupReport {
-        // Die Desktop-Symbole muessen frisch sein, sonst fehlen gerade
-        // abgelegte Dateien oder geloeschte erscheinen weiter.
+        // Die Desktop-Symbole müssen frisch sein, sonst fehlen gerade
+        // abgelegte Dateien oder gelöschte erscheinen weiter.
         self.refresh_desk_icons();
         let mut files: Vec<CleanupFile> = Vec::new();
         let mut seen: HashSet<String> = HashSet::new();
@@ -18004,8 +18936,8 @@ impl App {
         large_files.sort_by_key(|f| std::cmp::Reverse(f.size));
         missing.sort_by_key(|f| f.name.to_lowercase());
 
-        // Duplikate: erst nach Groesse gruppieren, dann nur die Kandidaten
-        // hashen. Das haelt den Scan auch bei grossen Desktop-Ordnern schnell.
+        // Duplikate: erst nach Größe gruppieren, dann nur die Kandidaten
+        // hashen. Das hält den Scan auch bei großen Desktop-Ordnern schnell.
         let mut hash_groups: HashMap<(u64, u64, bool), Vec<CleanupFile>> = HashMap::new();
         for (size, group) in size_groups {
             if group.len() < 2 {
@@ -18036,8 +18968,8 @@ impl App {
             wb.cmp(&wa)
         });
 
-        // Verwaiste Dateien in der Box-Ablage: sie gehoeren zu keiner Zone
-        // mehr (typisch nach dem Loeschen einer Box in alten Versionen).
+        // Verwaiste Dateien in der Box-Ablage: sie gehören zu keiner Zone
+        // mehr (typisch nach dem Löschen einer Box in alten Versionen).
         let known: HashSet<String> = files.iter().map(|f| f.path.to_lowercase()).collect();
         let mut orphans: Vec<CleanupFile> = Vec::new();
         if let Ok(rd) = std::fs::read_dir(box_store_dir()) {
@@ -18187,7 +19119,7 @@ impl App {
             .open(&cfg)
             .is_ok();
         self.diagnostics.push(format!(
-            "{} Box(en), {} Eintrag/Eintraege, {} freie(s) Desktop-Symbol(e)",
+            "{} Box(en), {} Eintrag/Einträge, {} freie(s) Desktop-Symbol(e)",
             zones,
             items,
             self.desk_icons.len()
@@ -18208,9 +19140,9 @@ impl App {
             "Hinweis: noch keine Sicherung vorhanden.".to_string()
         });
         self.diagnostics.push(if missing == 0 {
-            "Keine fehlenden Box-Eintraege.".to_string()
+            "Keine fehlenden Box-Einträge.".to_string()
         } else {
-            format!("{missing} fehlende(r) Box-Eintrag/Eintraege.")
+            format!("{missing} fehlende(r) Box-Eintrag/Einträge.")
         });
         self.diagnostics.push(if orphans == 0 {
             "Keine verwaisten Dateien in der Box-Ablage.".to_string()
@@ -18218,14 +19150,14 @@ impl App {
             format!("{orphans} verwaiste Datei(en) in der Box-Ablage.")
         });
         self.diagnostics.push(if overlaps == 0 {
-            "Keine Ueberlappung zwischen Boxen.".to_string()
+            "Keine Überlappung zwischen Boxen.".to_string()
         } else {
-            format!("{overlaps} Ueberlappung(en) zwischen Boxen.")
+            format!("{overlaps} Überlappung(en) zwischen Boxen.")
         });
         self.diagnostics.push(if widget_overlaps == 0 {
-            "Keine Ueberlappung zwischen Boxen und Widgets.".to_string()
+            "Keine Überlappung zwischen Boxen und Widgets.".to_string()
         } else {
-            format!("{widget_overlaps} Ueberlappung(en) zwischen Boxen und Widgets.")
+            format!("{widget_overlaps} Überlappung(en) zwischen Boxen und Widgets.")
         });
         if missing + orphans + overlaps + widget_overlaps > 0 {
             self.status = "Selbsttest: Hinweise gefunden".to_string();
@@ -18259,7 +19191,7 @@ impl App {
             .map(|p| format!("Sicherung: {}", p.display()))
             .unwrap_or_else(|e| format!("Sicherung fehlgeschlagen: {e}"));
         self.status = format!(
-            "Reparatur: {missing} fehlende Eintraege entfernt, {recovered} verwaiste Dateien zurueckgeholt. {backup_text}"
+            "Reparatur: {missing} fehlende Einträge entfernt, {recovered} verwaiste Dateien zurückgeholt. {backup_text}"
         );
     }
 
@@ -18328,12 +19260,12 @@ impl App {
             );
             ui.label(
                 egui::RichText::new(
-                    "Durchsucht ausgewaehlte Laufwerke nach gleichen Dateien. \
-                     Die Suche laeuft im Hintergrund und kann je nach Datenmenge \
-                     einige Minuten dauern; vor jedem Verschieben oder Loeschen \
+                    "Durchsucht ausgewählte Laufwerke nach gleichen Dateien. \
+                     Die Suche läuft im Hintergrund und kann je nach Datenmenge \
+                     einige Minuten dauern; vor jedem Verschieben oder Löschen \
                      wird byteweise mit der behaltenen Datei verglichen. \
                      System-, Programm- und AppData-Ordner sowie Systemdateien \
-                     werden immer ausgeblendet und nie veraendert.",
+                     werden immer ausgeblendet und nie verändert.",
                 )
                 .size(10.5)
                 .color(TEXT_DIM),
@@ -18362,7 +19294,7 @@ impl App {
             }
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
-                ui.label("Mindestgroesse:");
+                ui.label("Mindestgröße:");
                 settings_changed |= ui
                     .add(
                         egui::DragValue::new(&mut settings.drive_dup_min_mb)
@@ -18379,7 +19311,7 @@ impl App {
             settings_changed |= ui
                 .checkbox(
                     &mut settings.drive_dup_skip_system,
-                    "Cache- und Build-Ordner zusaetzlich ueberspringen",
+                    "Cache- und Build-Ordner zusätzlich überspringen",
                 )
                 .changed();
             ui.label(
@@ -18394,7 +19326,7 @@ impl App {
             ui.horizontal_wrapped(|ui| {
                 let default_target = default_drive_dup_target();
                 // Im Umbruch-Layout liefert available_width die volle
-                // Zeilenbreite; fuer die beiden Knoepfe Platz abziehen.
+                // Zeilenbreite; für die beiden Knöpfe Platz abziehen.
                 let width = (ui.available_width() - 150.0).clamp(120.0, 420.0);
                 settings_changed |= ui
                     .add(
@@ -18407,7 +19339,7 @@ impl App {
                     settings.drive_dup_target.clear();
                     settings_changed = true;
                 }
-                if ui.small_button("Oeffnen").clicked() {
+                if ui.small_button("Öffnen").clicked() {
                     let target = drive_dup_target_path(&settings);
                     let _ = std::fs::create_dir_all(&target);
                     let _ = std::process::Command::new("explorer").arg(&target).spawn();
@@ -18498,7 +19430,7 @@ impl App {
                     };
                     ui.add(
                         egui::ProgressBar::new(fraction).text(format!(
-                            "{} · {} / {} · {} verschoben · {} gesichert · {} uebersprungen · {} Fehler · {}",
+                            "{} · {} / {} · {} verschoben · {} gesichert · {} übersprungen · {} Fehler · {}",
                             p.phase,
                             p.done,
                             p.total,
@@ -18533,7 +19465,7 @@ impl App {
                     };
                     ui.add(
                         egui::ProgressBar::new(fraction).text(format!(
-                            "Ursprung wiederherstellen · {} / {} · {} wiederhergestellt · {} uebersprungen · {} Fehler",
+                            "Ursprung wiederherstellen · {} / {} · {} wiederhergestellt · {} übersprungen · {} Fehler",
                             p.done,
                             p.total,
                             p.restored,
@@ -18551,7 +19483,7 @@ impl App {
                 } else {
                     ui.horizontal(|ui| {
                         ui.add(egui::Spinner::new());
-                        ui.label("Sicherung wird geprueft ...");
+                        ui.label("Sicherung wird geprüft ...");
                     });
                 }
             }
@@ -18564,7 +19496,7 @@ impl App {
             }
         });
 
-        // Auswahl als Einstellung merken (leer = beim naechsten Start alle
+        // Auswahl als Einstellung merken (leer = beim nächsten Start alle
         // festen Laufwerke).
         if selection_changed {
             let roots_text = self.drive_selected_roots().join(";");
@@ -18601,12 +19533,12 @@ impl App {
             let roots = self.drive_selected_roots();
             if roots.is_empty() {
                 self.drive_error =
-                    "Bitte mindestens ein Laufwerk auswaehlen.".to_string();
+                    "Bitte mindestens ein Laufwerk auswählen.".to_string();
             } else {
                 let target = drive_dup_target_path(&self.ws.settings);
                 let mut excludes = vec![box_store_dir()];
                 // Ein Laufwerkswurzel-Ziel darf nicht das ganze Laufwerk
-                // ausschliessen; der Sammelordner liegt ohnehin im Unterordner.
+                // ausschließen; der Sammelordner liegt ohnehin im Unterordner.
                 if target.parent().is_some() {
                     excludes.push(target);
                 }
@@ -18645,7 +19577,7 @@ impl App {
             card(ui, |ui| {
                 ui.label(
                     egui::RichText::new(format!(
-                        "{} Gruppen · {} doppelte Dateien · {} moeglich",
+                        "{} Gruppen · {} doppelte Dateien · {} möglich",
                         report.groups.len(),
                         duplicates,
                         human_size(reclaim)
@@ -18656,7 +19588,7 @@ impl App {
                 );
                 ui.label(
                     egui::RichText::new(format!(
-                        "{} Dateien geprueft, {} Kandidaten, {} verglichen · {} s · ab {} · {}",
+                        "{} Dateien geprüft, {} Kandidaten, {} verglichen · {} s · ab {} · {}",
                         report.scanned,
                         report.candidates,
                         report.compared,
@@ -18670,8 +19602,8 @@ impl App {
                 if report.cancelled {
                     ui.label(
                         egui::RichText::new(
-                            "Scan abgebrochen - die gefundenen Gruppen sind vollstaendig, \
-                             weitere wurden nicht geprueft.",
+                            "Scan abgebrochen - die gefundenen Gruppen sind vollständig, \
+                             weitere wurden nicht geprüft.",
                         )
                         .size(9.5)
                         .color(Color32::from_rgb(235, 190, 120)),
@@ -18681,8 +19613,8 @@ impl App {
                     ui.label(
                         egui::RichText::new(
                             "Scan-Limit erreicht (Dateien, Gruppen oder 15 Minuten). \
-                             Fuer einen vollstaendigen Lauf die Mindestgroesse erhoehen \
-                             oder einzelne Laufwerke waehlen.",
+                             Für einen vollständigen Lauf die Mindestgröße erhöhen \
+                             oder einzelne Laufwerke wählen.",
                         )
                         .size(9.5)
                         .color(Color32::from_rgb(235, 190, 120)),
@@ -18703,7 +19635,7 @@ impl App {
                     ui.label(
                         egui::RichText::new(
                             "Pro Gruppe die Datei markieren, die erhalten bleiben soll. \
-                             Standard ist die aelteste.",
+                             Standard ist die älteste.",
                         )
                         .size(10.0)
                         .color(TEXT_DIM),
@@ -18722,7 +19654,7 @@ impl App {
                                 group.files.len(),
                                 human_size(group.size),
                                 if group.exact {
-                                    "vollstaendig gehasht"
+                                    "vollständig gehasht"
                                 } else {
                                     "nur Kopf/Ende - vor Aktion exakt"
                                 }
@@ -18822,7 +19754,7 @@ impl App {
                     ui.label(
                         egui::RichText::new(format!(
                             "Die markierte Datei jeder Gruppe bleibt am Platz. \
-                             Die uebrigen {} Dateien ({}) koennen in einen \
+                             Die übrigen {} Dateien ({}) können in einen \
                              strukturierten Sammelordner oder in den Papierkorb.",
                             action_count,
                             human_size(action_bytes)
@@ -18860,7 +19792,7 @@ impl App {
                             egui::RichText::new(
                                 "Der Sammelordner liegt in einem System-, Programm- \
                                  oder AppData-Pfad. Bitte unter Einstellungen einen \
-                                 normalen Benutzerordner waehlen.",
+                                 normalen Benutzerordner wählen.",
                             )
                             .size(9.5)
                             .color(Color32::from_rgb(235, 120, 120)),
@@ -18869,8 +19801,8 @@ impl App {
                     if action_count == 0 {
                         ui.label(
                             egui::RichText::new(
-                                "Keine veraenderbaren Duplikate: Die Funde liegen \
-                                 ausschliesslich in geschuetzten System-/Programm- \
+                                "Keine veränderbaren Duplikate: Die Funde liegen \
+                                 ausschließlich in geschützten System-/Programm- \
                                  oder AppData-Pfaden.",
                             )
                             .size(9.5)
@@ -18882,7 +19814,7 @@ impl App {
             self.drive_report = Some(report);
         }
 
-        // Bestaetigung fuer die naechste Aktion.
+        // Bestätigung für die nächste Aktion.
         if let Some(mode) = self.drive_confirm {
             let plans = self
                 .drive_report
@@ -18918,7 +19850,7 @@ impl App {
                     ui.label(
                         egui::RichText::new(format!(
                             "{} Dateien ({}) aus {} Gruppen. Die markierten \
-                             Originale bleiben unveraendert.",
+                             Originale bleiben unverändert.",
                             count,
                             human_size(bytes),
                             plans.len()
@@ -18928,7 +19860,7 @@ impl App {
                     );
                     ui.label(
                         egui::RichText::new(format!(
-                            "Sicherung: {} · benoetigt {} zusaetzlich{}",
+                            "Sicherung: {} · benötigt {} zusätzlich{}",
                             backup_parent.display(),
                             human_size(bytes),
                             free
@@ -18940,8 +19872,8 @@ impl App {
                     );
                     ui.label(
                         egui::RichText::new(
-                            "Vor dem ersten Verschieben/Loeschen wird jede Datei \
-                             in die Sicherung kopiert und byteweise geprueft. \
+                            "Vor dem ersten Verschieben/Löschen wird jede Datei \
+                             in die Sicherung kopiert und byteweise geprüft. \
                              Erst danach wird das Original angefasst.",
                         )
                         .size(10.0)
@@ -18960,8 +19892,8 @@ impl App {
                     if target_ok && !space_ok {
                         ui.label(
                             egui::RichText::new(
-                                "Zu wenig freier Speicher fuer die Sicherung. \
-                                 Bitte Zielordner oder Auswahl aendern.",
+                                "Zu wenig freier Speicher für die Sicherung. \
+                                 Bitte Zielordner oder Auswahl ändern.",
                             )
                             .size(10.0)
                             .color(Color32::from_rgb(235, 120, 120)),
@@ -18983,7 +19915,7 @@ impl App {
                         DriveDupAction::Recycle => {
                             ui.label(
                                 egui::RichText::new(
-                                    "Die Dateien landen zusaetzlich im \
+                                    "Die Dateien landen zusätzlich im \
                                      Windows-Papierkorb.",
                                 )
                                 .size(10.0)
@@ -18994,8 +19926,8 @@ impl App {
                     ui.label(
                         egui::RichText::new(
                             "Jede Datei wird vorher byteweise mit der behaltenen \
-                             verglichen; abweichende werden uebersprungen. \
-                             Geschuetzte System-, Programm- und AppData-Pfade \
+                             verglichen; abweichende werden übersprungen. \
+                             Geschützte System-, Programm- und AppData-Pfade \
                              werden ausgelassen.",
                         )
                         .size(10.0)
@@ -19064,7 +19996,7 @@ impl App {
                 );
                 ui.label(
                     egui::RichText::new(format!(
-                        "{} verschoben/geloescht · {} gesichert · {} uebersprungen · {} Fehler{}",
+                        "{} verschoben/gelöscht · {} gesichert · {} übersprungen · {} Fehler{}",
                         res.moved,
                         res.backed_up,
                         res.skipped,
@@ -19080,7 +20012,7 @@ impl App {
                             .size(9.5)
                             .color(TEXT_DIM),
                     );
-                    if ui.small_button("Sammelordner oeffnen").clicked() {
+                    if ui.small_button("Sammelordner öffnen").clicked() {
                         let _ = std::process::Command::new("explorer")
                             .arg(&res.target)
                             .spawn();
@@ -19092,13 +20024,13 @@ impl App {
                             "Sicherung: {} · {} · {}",
                             res.backup_dir,
                             human_size(res.backup_bytes),
-                            "vor der Aktion byteweise geprueft"
+                            "vor der Aktion byteweise geprüft"
                         ))
                         .size(9.5)
                         .color(TEXT_DIM),
                     );
                     ui.horizontal_wrapped(|ui| {
-                        if ui.small_button("Sicherung oeffnen").clicked() {
+                        if ui.small_button("Sicherung öffnen").clicked() {
                             let _ = std::process::Command::new("explorer")
                                 .arg(&res.backup_dir)
                                 .spawn();
@@ -19159,7 +20091,7 @@ impl App {
                         .color(TEXT_DIM),
                 );
                 ui.horizontal_wrapped(|ui| {
-                    if ui.small_button("Oeffnen").clicked() {
+                    if ui.small_button("Öffnen").clicked() {
                         let _ = std::process::Command::new("explorer")
                             .arg(&last_backup)
                             .spawn();
@@ -19179,7 +20111,7 @@ impl App {
             });
         }
 
-        // Bestaetigung fuer das Wiederherstellen.
+        // Bestätigung für das Wiederherstellen.
         if self.drive_restore_confirm {
             let backup_dir = self
                 .drive_move_result
@@ -19210,8 +20142,8 @@ impl App {
                     ui.label(
                         egui::RichText::new(format!(
                             "{} Dateien aus der Sicherung {} werden an ihre \
-                             Originalpfade zurueckkopiert. Bereits vorhandene \
-                             Dateien werden nicht ueberschrieben.",
+                             Originalpfade zurückkopiert. Bereits vorhandene \
+                             Dateien werden nicht überschrieben.",
                             count.unwrap_or(0),
                             backup_dir
                         ))
@@ -19242,7 +20174,7 @@ impl App {
                     self.drive_restore_busy = true;
                     start_drive_restore(backup_dir);
                     self.drive_error.clear();
-                    self.status = "Sicherung wird geprueft und zurueckgespielt ...".to_string();
+                    self.status = "Sicherung wird geprüft und zurückgespielt ...".to_string();
                 } else if no {
                     self.drive_restore_confirm = false;
                 }
@@ -19254,7 +20186,7 @@ impl App {
             ui.add_space(8.0);
             card(ui, |ui| {
                 ui.label(
-                    egui::RichText::new("Sicherung zurueckgespielt")
+                    egui::RichText::new("Sicherung zurückgespielt")
                         .size(12.5)
                         .strong()
                         .color(TEXT),
@@ -19287,12 +20219,12 @@ impl App {
     }
 
     fn cleanup_page(&mut self, ui: &mut egui::Ui) {
-        section_title(ui, "Aufraeumen");
+        section_title(ui, "Aufräumen");
         ui.label(
             egui::RichText::new(
-                "Doppelte, alte und grosse Dateien finden, verwaiste Box-Inhalte \
-                 zurueckholen und neue Desktop-Symbole passenden Boxen zuordnen. \
-                 Alles laeuft lokal; es wird nichts automatisch geloescht.",
+                "Doppelte, alte und große Dateien finden, verwaiste Box-Inhalte \
+                 zurückholen und neue Desktop-Symbole passenden Boxen zuordnen. \
+                 Alles läuft lokal; es wird nichts automatisch gelöscht.",
             )
             .size(12.5)
             .color(TEXT_DIM),
@@ -19309,13 +20241,13 @@ impl App {
             );
             ui.label(
                 egui::RichText::new(
-                    "Prueft Konfiguration, fehlende Eintraege, verwaiste Dateien und Ueberlappungen.",
+                    "Prüft Konfiguration, fehlende Einträge, verwaiste Dateien und Überlappungen.",
                 )
                 .size(10.5)
                 .color(TEXT_DIM),
             );
             ui.horizontal_wrapped(|ui| {
-                if ui.button("Jetzt pruefen").clicked() {
+                if ui.button("Jetzt prüfen").clicked() {
                     diagnose = true;
                 }
                 if ui.button("Reparieren").clicked() {
@@ -19339,10 +20271,10 @@ impl App {
         ui.add_space(8.0);
         let mut scan = false;
         ui.horizontal_wrapped(|ui| {
-            if ui.button("Desktop & Boxen pruefen").clicked() {
+            if ui.button("Desktop & Boxen prüfen").clicked() {
                 scan = true;
             }
-            if ui.button("Box-Ablage oeffnen").clicked() {
+            if ui.button("Box-Ablage öffnen").clicked() {
                 let dir = box_store_dir();
                 let _ = std::fs::create_dir_all(&dir);
                 let _ = std::process::Command::new("explorer").arg(&dir).spawn();
@@ -19357,7 +20289,7 @@ impl App {
         });
         if scan {
             self.cleanup_report = Some(self.build_cleanup_report());
-            self.status = "Aufraeum-Pruefung abgeschlossen".to_string();
+            self.status = "Aufräum-Prüfung abgeschlossen".to_string();
         }
 
         ui.add_space(8.0);
@@ -19368,7 +20300,7 @@ impl App {
             card(ui, |ui| {
                 ui.label(
                     egui::RichText::new(
-                        "Noch keine Schnellpruefung. Klicke auf \u{201E}Desktop & Boxen pruefen\u{201C}.",
+                        "Noch keine Schnellprüfung. Klicke auf \u{201E}Desktop & Boxen prüfen\u{201C}.",
                     )
                     .size(12.0)
                     .color(TEXT_DIM),
@@ -19383,7 +20315,7 @@ impl App {
 
         let mut action: Option<CleanupAction> = None;
 
-        // Offene Papierkorb-Bestaetigung.
+        // Offene Papierkorb-Bestätigung.
         if let Some(paths) = self.cleanup_confirm_recycle.clone() {
             let mut yes = false;
             let mut no = false;
@@ -19399,7 +20331,7 @@ impl App {
                 );
                 ui.label(
                     egui::RichText::new(
-                        "Die Dateien bleiben im Papierkorb und koennen dort \
+                        "Die Dateien bleiben im Papierkorb und können dort \
                          wiederhergestellt werden. Vorher wird ein Undo-Punkt gesetzt.",
                     )
                     .size(11.0)
@@ -19442,9 +20374,9 @@ impl App {
             );
             ui.label(
                 egui::RichText::new(if problems == 0 {
-                    "Keine Auffaelligkeiten gefunden.".to_string()
+                    "Keine Auffälligkeiten gefunden.".to_string()
                 } else {
-                    format!("{problems} Hinweis(e) gefunden - nichts wurde automatisch geaendert.")
+                    format!("{problems} Hinweis(e) gefunden - nichts wurde automatisch geändert.")
                 })
                 .size(11.5)
                 .color(TEXT_DIM),
@@ -19465,8 +20397,8 @@ impl App {
                 );
                 ui.label(
                     egui::RichText::new(
-                        "Diese Dateien gehoeren zu keiner Box mehr. Sie koennen \
-                         gesammelt auf den Desktop zurueckgeholt werden.",
+                        "Diese Dateien gehören zu keiner Box mehr. Sie können \
+                         gesammelt auf den Desktop zurückgeholt werden.",
                     )
                     .size(11.0)
                     .color(TEXT_DIM),
@@ -19495,7 +20427,7 @@ impl App {
                     );
                 }
                 ui.add_space(4.0);
-                if ui.button("Alle zurueck auf den Desktop").clicked() {
+                if ui.button("Alle zurück auf den Desktop").clicked() {
                     action = Some(CleanupAction::RecoverOrphans(
                         report.orphans.iter().map(|f| f.path.clone()).collect(),
                     ));
@@ -19515,7 +20447,7 @@ impl App {
                             if dup.exact {
                                 "inhaltlich identisch"
                             } else {
-                                "sehr aehnlich (grosser Inhalt)"
+                                "sehr ähnlich (großer Inhalt)"
                             }
                         ))
                         .size(13.0)
@@ -19564,7 +20496,7 @@ impl App {
                             .collect();
                         if !to_recycle.is_empty()
                             && ui
-                                .button("Aelteste behalten, Rest in den Papierkorb")
+                                .button("Älteste behalten, Rest in den Papierkorb")
                                 .clicked()
                         {
                             self.cleanup_confirm_recycle = Some(to_recycle);
@@ -19616,7 +20548,7 @@ impl App {
             card(ui, |ui| {
                 ui.label(
                     egui::RichText::new(format!(
-                        "Seit ueber {} Tagen nicht geaendert ({})",
+                        "Seit über {} Tagen nicht geändert ({})",
                         self.ws.settings.cleanup_age_days,
                         report.old_files.len()
                     ))
@@ -19659,7 +20591,7 @@ impl App {
             card(ui, |ui| {
                 ui.label(
                     egui::RichText::new(format!(
-                        "Grosse Dateien ab {} MB ({})",
+                        "Große Dateien ab {} MB ({})",
                         self.ws.settings.cleanup_large_mb,
                         report.large_files.len()
                     ))
@@ -19692,7 +20624,7 @@ impl App {
             card(ui, |ui| {
                 ui.label(
                     egui::RichText::new(format!(
-                        "Zuordnungsvorschlaege fuer neue Desktop-Symbole ({})",
+                        "Zuordnungsvorschläge für neue Desktop-Symbole ({})",
                         report.suggestions.len()
                     ))
                     .size(13.0)
@@ -19701,7 +20633,7 @@ impl App {
                 );
                 ui.label(
                     egui::RichText::new(
-                        "Vorschlaege aus Regeln, Kategorien und Box-Titeln. \
+                        "Vorschläge aus Regeln, Kategorien und Box-Titeln. \
                          Erst ein Klick verschiebt die Datei.",
                     )
                     .size(11.0)
@@ -19733,7 +20665,7 @@ impl App {
                                         zone: s.zone,
                                     });
                                 }
-                                if ui.small_button("Oeffnen").clicked() {
+                                if ui.small_button("Öffnen").clicked() {
                                     action = Some(CleanupAction::Show(s.item.path.clone()));
                                 }
                             },
@@ -19741,7 +20673,7 @@ impl App {
                     });
                 }
                 if report.suggestions.len() > 1
-                    && ui.button("Alle Vorschlaege uebernehmen").clicked()
+                    && ui.button("Alle Vorschläge übernehmen").clicked()
                 {
                     action = Some(CleanupAction::ApplySuggestions(
                         report
@@ -19790,8 +20722,8 @@ impl App {
                 );
                 ui.label(
                     egui::RichText::new(
-                        "Fuer diese Symbole passt keine Regel und kein Box-Titel. \
-                         Lege eine passende Box an oder ergaenze eine Regel.",
+                        "Für diese Symbole passt keine Regel und kein Box-Titel. \
+                         Lege eine passende Box an oder ergänze eine Regel.",
                     )
                     .size(11.0)
                     .color(TEXT_DIM),
@@ -19824,24 +20756,24 @@ impl App {
         let mut changed = false;
         card(ui, |ui| {
             ui.label(
-                egui::RichText::new("Aufraeum-Schwellen")
+                egui::RichText::new("Aufräum-Schwellen")
                     .size(13.0)
                     .strong()
                     .color(TEXT),
             );
             ui.label(
                 egui::RichText::new(
-                    "Diese Werte gelten beim naechsten Klick auf \u{201E}Desktop & Boxen pruefen\u{201C}.",
+                    "Diese Werte gelten beim nächsten Klick auf \u{201E}Desktop & Boxen prüfen\u{201C}.",
                 )
                 .size(11.0)
                 .color(TEXT_DIM),
             );
             ui.horizontal_wrapped(|ui| {
-                ui.label("Aelter als (Tage):");
+                ui.label("Älter als (Tage):");
                 changed |= ui
                     .add(egui::DragValue::new(&mut settings.cleanup_age_days).clamp_range(1..=3650))
                     .changed();
-                ui.label("Gross ab (MB):");
+                ui.label("Groß ab (MB):");
                 changed |= ui
                     .add(egui::DragValue::new(&mut settings.cleanup_large_mb).clamp_range(1..=10240))
                     .changed();
@@ -19901,7 +20833,7 @@ impl App {
         section_title(ui, "KI-Assistent");
         ui.label(
             egui::RichText::new(
-                "Optionaler lokaler Assistent fuer freie Formulierungen. Standardmaessig \
+                "Optionaler lokaler Assistent für freie Formulierungen. Standardmäßig \
                  ausgeschaltet; ohne Modell bleibt die Befehlspalette bei den festen Befehlen. \
                  Es werden nur 127.0.0.1 oder localhost kontaktiert - keine Cloud, keine \
                  Telemetrie.",
@@ -19931,7 +20863,7 @@ impl App {
                 const PRESETS: [(&str, &str, &str); 3] = [
                     ("Sparmodus", "qwen3.5:0.8b", "ca. 1,2 GB, auch auf 4-GB-Rechnern"),
                     ("Balance", "qwen3.5:4b", "ca. 3,3-4,0 GB, besser im Deutschen"),
-                    ("Qualitaet", "qwen3.5:9b", "ca. 6,6-7,6 GB, 16 GB RAM"),
+                    ("Qualität", "qwen3.5:9b", "ca. 6,6-7,6 GB, 16 GB RAM"),
                 ];
                 let current = PRESETS
                     .iter()
@@ -19980,9 +20912,9 @@ impl App {
                 });
                 ui.label(
                     egui::RichText::new(
-                        "Der Modell-Tag ist frei waehlbar; eigene lokale Ollama-Modelle funktionieren, \
+                        "Der Modell-Tag ist frei wählbar; eigene lokale Ollama-Modelle funktionieren, \
                          solange sie JSON liefern. Cloud-Tags (*:cloud) werden abgelehnt. \
-                         Empfehlung fuer langsame PCs: qwen3.5:0.8b.",
+                         Empfehlung für langsame PCs: qwen3.5:0.8b.",
                     )
                     .size(10.5)
                     .color(TEXT_DIM),
@@ -19990,7 +20922,7 @@ impl App {
             });
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
-                if ui.button("Befehlspalette oeffnen (Strg+K)").clicked() {
+                if ui.button("Befehlspalette öffnen (Strg+K)").clicked() {
                     self.command_open = true;
                     self.command_focus = true;
                     self.command_text.clear();
@@ -20025,7 +20957,7 @@ impl App {
                     "1. Ollama installieren und starten: ollama serve\n\
                      2. Sparmodell laden: ollama pull qwen3.5:0.8b\n\
                      3. Oben aktivieren und in der Befehlspalette testen.\n\
-                     Fuer bessere deutsche Formulierungen: qwen3.5:4b.",
+                     Für bessere deutsche Formulierungen: qwen3.5:4b.",
                 )
                 .size(11.0)
                 .color(TEXT_DIM),
@@ -20190,7 +21122,7 @@ impl App {
                     self.refresh_desk_icons();
                     self.status = "Symbol in die Box verschoben".to_string();
                 } else {
-                    self.status = "Verschieben nicht moeglich".to_string();
+                    self.status = "Verschieben nicht möglich".to_string();
                 }
                 self.cleanup_report = Some(self.build_cleanup_report());
             }
@@ -20252,7 +21184,7 @@ impl App {
                         self.tab = Tab::Box;
                         changed = true;
                     } else {
-                        self.status = "Kein freier Platz fuer eine neue Box".to_string();
+                        self.status = "Kein freier Platz für eine neue Box".to_string();
                     }
                 }
                 PaletteAction::RenameZone { zone, name } => {
@@ -20297,7 +21229,7 @@ impl App {
         if show_help {
             self.command_status = palette_help_text().to_string();
         } else {
-            self.command_status = format!("Ausgefuehrt: {}", plan.description);
+            self.command_status = format!("Ausgeführt: {}", plan.description);
         }
     }
 
@@ -20343,7 +21275,7 @@ impl App {
                 Ok(plan) => {
                     self.command_preview = Some(plan);
                     self.command_status =
-                        "Vorschlag des lokalen Modells - bitte pruefen.".to_string();
+                        "Vorschlag des lokalen Modells - bitte prüfen.".to_string();
                 }
                 Err(e) => self.command_status = e,
             },
@@ -20403,13 +21335,13 @@ impl App {
                 }
                 let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
                 if enter && preview.is_some() {
-                    // Zweites Enter bestaetigt den Vorschlag.
+                    // Zweites Enter bestätigt den Vorschlag.
                     execute = true;
                 } else if r.lost_focus() && enter {
                     submit = true;
                 }
                 ui.horizontal_wrapped(|ui| {
-                    if ui.button("Befehl ausfuehren").clicked() {
+                    if ui.button("Befehl ausführen").clicked() {
                         submit = true;
                     }
                     if self.command_busy {
@@ -20438,7 +21370,7 @@ impl App {
                     }
                     ui.add_space(2.0);
                     ui.horizontal(|ui| {
-                        if ui.button("Ausfuehren").clicked() {
+                        if ui.button("Ausführen").clicked() {
                             execute = true;
                         }
                         if ui.button("Verwerfen").clicked() {
@@ -20457,7 +21389,7 @@ impl App {
                 if !self.ws.settings.ai_enabled {
                     ui.label(
                         egui::RichText::new(
-                            "Tipp: Lokale KI unter Aufraeumen → KI-Assistent aktivieren.",
+                            "Tipp: Lokale KI unter Aufräumen → KI-Assistent aktivieren.",
                         )
                         .size(10.0)
                         .color(TEXT_DIM),
@@ -20494,41 +21426,26 @@ impl App {
         section_title(ui, "Box-Regeln");
         ui.label(
             egui::RichText::new(
-                "Neue Desktop-Symbole automatisch den passenden Boxen zuordnen.",
+                "Regeln ordnen Desktop-Symbole und vorhandene Box-Einträge automatisch passenden Boxen zu.",
             )
             .size(12.5)
             .color(TEXT_DIM),
         );
         ui.add_space(8.0);
-        ui.horizontal_wrapped(|ui| {
-            if ui.button("Auf nicht zugewiesene Symbole anwenden").clicked() {
-                let n = self.import_desktop();
-                let m = apply_rules(&mut self.ws);
-                self.persist();
-                self.status = format!("{n} eingelesen, {m} nach Regeln verschoben");
-            }
-            if ui.button("Auf alle Symbole anwenden").clicked() {
-                let n = self.import_desktop();
-                let m = apply_rules(&mut self.ws);
-                self.persist();
-                self.status = format!("{n} eingelesen, {m} nach Regeln verschoben");
-            }
-        });
 
-        ui.add_space(10.0);
         let zone_titles: Vec<String> = self.ws.zones.iter().map(|z| z.title.clone()).collect();
         card(ui, |ui| {
             ui.label(egui::RichText::new("Zuletzt verwendete Typen").size(11.5).color(TEXT_DIM));
             ui.horizontal_wrapped(|ui| {
                 for (name, color) in [
-                    ("Applications", Color32::from_rgb(90, 120, 200)),
-                    ("Folders", Color32::from_rgb(214, 178, 92)),
-                    ("Documents", Color32::from_rgb(90, 170, 220)),
-                    ("Images", Color32::from_rgb(200, 100, 160)),
+                    ("Anwendungen", Color32::from_rgb(90, 120, 200)),
+                    ("Ordner", Color32::from_rgb(214, 178, 92)),
+                    ("Dokumente", Color32::from_rgb(90, 170, 220)),
+                    ("Bilder", Color32::from_rgb(200, 100, 160)),
                     ("Videos", Color32::from_rgb(180, 90, 90)),
-                    ("Music", Color32::from_rgb(200, 120, 180)),
-                    ("Compressed", Color32::from_rgb(150, 150, 170)),
-                    ("Web links", Color32::from_rgb(90, 170, 170)),
+                    ("Musik", Color32::from_rgb(200, 120, 180)),
+                    ("Archive", Color32::from_rgb(150, 150, 170)),
+                    ("Weblinks", Color32::from_rgb(90, 170, 170)),
                 ] {
                     let (r, _) =
                         ui.allocate_exact_size(egui::vec2(10.0, 10.0), Sense::hover());
@@ -20562,7 +21479,7 @@ impl App {
                     egui::ComboBox::from_id_source(("target", i))
                         .width(150.0)
                         .selected_text(if self.ws.rules[i].target.is_empty() {
-                            "Box waehlen".to_string()
+                            "Box wählen".to_string()
                         } else {
                             self.ws.rules[i].target.clone()
                         })
@@ -20586,14 +21503,14 @@ impl App {
             }
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                if ui.button("Regel hinzufuegen").clicked() {
+                if ui.button("Regel hinzufügen").clicked() {
                     self.ws.rules.push(Rule::new(RuleKind::Extension));
                     self.persist();
                 }
                 if ui.button("Regeln jetzt anwenden").clicked() {
                     let n = apply_rules(&mut self.ws);
                     self.persist();
-                    self.status = format!("{n} Eintraege nach Regeln verschoben");
+                    self.status = format!("{n} Einträge nach Regeln verschoben");
                 }
             });
         });
@@ -20662,7 +21579,7 @@ impl App {
             changed |= ui
                 .checkbox(
                     &mut settings.keep_shortcut,
-                    "Desktop-Verknuepfung nach Aktualisierung in der Box behalten",
+                    "Desktop-Verknüpfung nach Aktualisierung in der Box behalten",
                 )
                 .changed();
             changed |= ui
@@ -20730,7 +21647,7 @@ impl App {
             ui.label(
                 egui::RichText::new(
                     "Format: ALT/CTRL/SHIFT/WIN + Taste oder F1-F12. \
-                     ALT+F fuer die Suche ist fest eingetragen.",
+                     ALT+F für die Suche ist fest eingetragen.",
                 )
                 .size(10.5)
                 .color(TEXT_DIM),
@@ -20740,7 +21657,7 @@ impl App {
             changed |= ui
                 .checkbox(
                     &mut settings.single_click_open,
-                    "Elemente mit einem einzelnen Klick oeffnen",
+                    "Elemente mit einem einzelnen Klick öffnen",
                 )
                 .changed();
             if settings.boxes_enabled {
@@ -20782,7 +21699,7 @@ impl App {
     fn layout_tab(&mut self, ui: &mut egui::Ui) {
         section_title(ui, "Layout");
         ui.label(
-            egui::RichText::new("Verhalten beim Wechsel der Bildschirmaufloesung.")
+            egui::RichText::new("Auflösungswechsel, Anordnung, Raster und Snapshots.")
                 .size(12.5)
                 .color(TEXT_DIM),
         );
@@ -20827,14 +21744,14 @@ impl App {
 
         ui.add_space(10.0);
         card(ui, |ui| {
-            ui.label(egui::RichText::new("Anordnung und Abstaende").size(13.0).color(TEXT));
+            ui.label(egui::RichText::new("Anordnung und Abstände").size(13.0).color(TEXT));
             changed |= ui
                 .checkbox(&mut settings.auto_arrange_boxes, "Boxen beim Wechsel in einer Reihe anordnen")
                 .changed();
             changed |= ui
                 .checkbox(
                     &mut settings.keep_box_size,
-                    "Manuelle Boxhoehe beibehalten (sonst automatisch an Inhalt anpassen)",
+                    "Manuelle Boxhöhe beibehalten (sonst automatisch an Inhalt anpassen)",
                 )
                 .changed();
             changed |= ui
@@ -20853,28 +21770,28 @@ impl App {
             let icon_changed = ui
                 .add(
                     egui::Slider::new(&mut settings.icon, 24.0..=96.0)
-                        .text("Symbolgroesse")
+                        .text("Symbolgröße")
                         .suffix(" px"),
                 )
                 .changed();
             let label_changed = ui
                 .add(
                     egui::Slider::new(&mut settings.label_size, 7.0..=22.0)
-                        .text("Beschriftungsgroesse")
+                        .text("Beschriftungsgröße")
                         .suffix(" pt"),
                 )
                 .changed();
             changed |= icon_changed || label_changed;
             if icon_changed || label_changed {
-                // Feste Boxhoehen aufheben, damit die Boxen mit der neuen
-                // Symbol-/Schriftgroesse wieder automatisch passen.
+                // Feste Boxhöhen aufheben, damit die Boxen mit der neuen
+                // Symbol-/Schriftgröße wieder automatisch passen.
                 for z in &mut self.ws.zones {
                     z.h = 0.0;
                 }
             }
             ui.add_space(8.0);
             if ui
-                .button("Boxen jetzt ueberlappungsfrei anordnen")
+                .button("Boxen jetzt überlappungsfrei anordnen")
                 .clicked()
             {
                 if self.arrange_boxes() {
@@ -20892,7 +21809,7 @@ impl App {
         ui.label(
             egui::RichText::new(
                 "Sichern Sie den Desktop und die Einstellungen von Boxen. \
-                 Ein Schnappschuss laesst sich jederzeit wiederherstellen.",
+                 Ein Schnappschuss lässt sich jederzeit wiederherstellen.",
             )
             .size(12.0)
             .color(TEXT_DIM),
@@ -20931,7 +21848,7 @@ impl App {
         card(ui, |ui| {
             if self.ws.snapshots.is_empty() {
                 ui.label(
-                    egui::RichText::new("Noch keine Schnappschuesse vorhanden.")
+                    egui::RichText::new("Noch keine Schnappschüsse vorhanden.")
                         .size(11.5)
                         .color(TEXT_DIM),
                 );
@@ -20940,7 +21857,7 @@ impl App {
                 ui.horizontal(|ui| {
                     ui.label(egui::RichText::new(&snap.name).size(12.5).color(TEXT));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.small_button("Loeschen").clicked() {
+                        if ui.small_button("Löschen").clicked() {
                             delete = Some(i);
                         }
                         if ui.small_button("Wiederherstellen").clicked() {
@@ -20987,7 +21904,7 @@ impl App {
                     z.sort = SortKey::Name;
                 }
                 self.persist();
-                self.status = format!("{n} Eintraege aus {path} uebernommen");
+                self.status = format!("{n} Einträge aus {path} übernommen");
             }
             Err(e) => {
                 self.status = format!("Ordner-Portal: {e}");
@@ -21053,7 +21970,7 @@ impl App {
             return;
         }
         // Erste Beobachtung: bestehende Desktop-Symbole gelten als gesehen.
-        // Sonst wuerde ein leerer seen_paths-Puffer beim Start den kompletten
+        // Sonst würde ein leerer seen_paths-Puffer beim Start den kompletten
         // Desktop in "Neue Symbole" verschieben.
         if self.ws.seen_paths.is_empty() {
             let mut baseline = Vec::new();
@@ -21089,9 +22006,9 @@ impl App {
                     if known.contains(&key) || !seen.insert(key) {
                         continue;
                     }
-                    // Ordner bleiben auf dem Desktop: Sie koennen nicht
-                    // verlustfrei verschoben werden, ohne Verknuepfungen zu
-                    // zerstoeren. Der Nutzer kann sie bewusst in eine Box ziehen.
+                    // Ordner bleiben auf dem Desktop: Sie können nicht
+                    // verlustfrei verschoben werden, ohne Verknüpfungen zu
+                    // zerstören. Der Nutzer kann sie bewusst in eine Box ziehen.
                     if std::path::Path::new(&it.path).is_dir() {
                         continue;
                     }
@@ -21148,7 +22065,7 @@ impl App {
         self.status = format!("{n} neue Desktop-Symbole aufgenommen");
     }
 
-    /// Liest den echten Desktop und legt neue Eintraege in die Box "Desktop".
+    /// Liest den echten Desktop und legt neue Einträge in die Box "Desktop".
     /// Bereits vorhandene Pfade werden nicht doppelt aufgenommen.
     fn import_desktop(&mut self) -> usize {
         if self.shot_path.is_some() {
@@ -21185,7 +22102,7 @@ impl App {
                 if name.is_empty() || name.starts_with('.') {
                     continue;
                 }
-                // Ordner bleiben auf dem Desktop; nur Dateien/Verknuepfungen
+                // Ordner bleiben auf dem Desktop; nur Dateien/Verknüpfungen
                 // werden in die Box-Ablage verschoben.
                 if entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
                     continue;
@@ -21211,7 +22128,7 @@ impl App {
         if fresh.is_empty() {
             return 0;
         }
-        // Undo-Punkt setzen, bevor Boxen und Dateien veraendert werden.
+        // Undo-Punkt setzen, bevor Boxen und Dateien verändert werden.
         self.checkpoint();
         // Eingelesene Elemente physisch vom Desktop in die Box-Ablage
         // verschieben. Sonst erscheinen sie gleichzeitig in der Box und auf
@@ -21219,7 +22136,7 @@ impl App {
         for it in &mut fresh {
             move_item_into_box(it);
         }
-        // Wenn noch die unveraenderte Beispielanordnung geladen ist, raeumen
+        // Wenn noch die unveränderte Beispielanordnung geladen ist, räumen
         // wir sie beim ersten echten Import weg. So bleiben keine Attrappen
         // neben den echten Desktop-Symbolen stehen.
         let is_demo_path = |p: &str| {
@@ -21265,8 +22182,8 @@ impl App {
                 Some(items) if !items.is_empty() => items,
                 _ => continue,
             };
-            // Grosse Kategorien auf mehrere Boxen verteilen, damit keine Box
-            // hoeher als der Bildschirm wird. 12 Symbole = 4 Reihen a 3.
+            // Große Kategorien auf mehrere Boxen verteilen, damit keine Box
+            // höher als der Bildschirm wird. 12 Symbole = 4 Reihen a 3.
             let chunks: Vec<Vec<Item>> = items.chunks(12).map(|c| c.to_vec()).collect();
             let many = chunks.len() > 1;
             for (ci, chunk) in chunks.into_iter().enumerate() {
@@ -21316,8 +22233,8 @@ impl App {
         count
     }
 
-    /// Ordnet alle Boxen fliessend im Arbeitsbereich an, ohne dass sie sich
-    /// ueberlagern. Jede Box bekommt ihre tatsaechliche Breite/Hoehe.
+    /// Ordnet alle Boxen fließend im Arbeitsbereich an, ohne dass sie sich
+    /// überlagern. Jede Box bekommt ihre tatsächliche Breite/Höhe.
     fn arrange_boxes(&mut self) -> bool {
         let ppp = self.last_ppp.max(1.0);
         let (wl, wt, wr, _wb) = monitor_work_area(10.0, 10.0, ppp);
@@ -21423,8 +22340,8 @@ impl App {
                 changed = true;
             }
         }
-        // Gespeicherte Layouts koennen sich ueberlagern. Dann einmal
-        // ueberlappungsfrei anordnen; das ist die einzige Stelle, an der
+        // Gespeicherte Layouts können sich überlagern. Dann einmal
+        // überlappungsfrei anordnen; das ist die einzige Stelle, an der
         // bestehende Boxen automatisch verschoben werden.
         let rects: Vec<(u64, String, Rect)> = self
             .ws
@@ -21635,7 +22552,7 @@ impl App {
                         }
                     }
                     if n > 0 {
-                        self.status = format!("{} Eintraege abgelegt", n);
+                        self.status = format!("{} Einträge abgelegt", n);
                         self.persist();
                     }
                 }
@@ -21690,6 +22607,7 @@ impl eframe::App for App {
             tray::disable_minimize();
         });
         self.last_ppp = ctx.pixels_per_point();
+        self.ensure_window_fits(ctx);
         self.screenshot_tick(ctx);
         if self.shot_path.is_none() {
             let undo = ctx.input(|i| {
@@ -21717,8 +22635,8 @@ impl eframe::App for App {
             for (kind, x, y) in desk::take_widget_moves() {
                 let ppp = self.last_ppp.max(1.0);
                 let mut v = self.ws.settings.widget_pos.clone();
-                v.resize(5, (0.0, 0.0));
-                v[(kind as usize).min(4)] = (x as f32 / ppp, y as f32 / ppp);
+                v.resize(4, (0.0, 0.0));
+                v[(kind as usize).min(3)] = (x as f32 / ppp, y as f32 / ppp);
                 self.ws.settings.widget_pos = v;
                 self.persist();
             }
@@ -21727,7 +22645,7 @@ impl eframe::App for App {
         if tray::take_quit() {
             if self.drive_move_busy {
                 self.status =
-                    "Duplikat-Aktion laeuft noch. Bitte abwarten oder abbrechen.".to_string();
+                    "Duplikat-Aktion läuft noch. Bitte abwarten oder abbrechen.".to_string();
             } else {
                 tray::remove();
                 self.restore_items_on_exit();
@@ -21751,7 +22669,7 @@ impl eframe::App for App {
             self.auto_import_pending = false;
             let n = self.import_desktop();
             if n > 0 {
-                self.status = format!("{n} Desktop-Symbole automatisch uebernommen");
+                self.status = format!("{n} Desktop-Symbole automatisch übernommen");
             }
         }
         if self.update_resolution_layout(ctx.pixels_per_point()) {
@@ -21775,7 +22693,7 @@ impl eframe::App for App {
             self.refresh_portals();
             self.refresh_new_desktop_items();
             self.refresh_desk_icons();
-            // Wandbild-Wechsel ausserhalb der App uebernehmen, damit die
+            // Wandbild-Wechsel außerhalb der App übernehmen, damit die
             // Karten weiterhin den richtigen Hintergrund zeigen.
             let current = current_wallpaper();
             if !current.is_empty() && current != self.wallpaper_path {
@@ -21797,14 +22715,14 @@ impl eframe::App for App {
             self.last_portal_refresh = Some(std::time::Instant::now());
         }
 
-        // Wie ein Desktop-Organizer im Hintergrund bleiben: das Schliessen
-        // ueber den nativen Fensterknopf blendet nur aus. Beenden geht
-        // bewusst ueber den Knopf in der Seitenleiste oder das Tray-Menue.
+        // Wie ein Desktop-Organizer im Hintergrund bleiben: das Schließen
+        // über den nativen Fensterknopf blendet nur aus. Beenden geht
+        // bewusst über den Knopf in der Seitenleiste oder das Tray-Menü.
         if self.shot_path.is_none()
             && ctx.input(|i| i.viewport().close_requested())
         {
             if self.allow_exit {
-                // Sicherheitsnetz fuer jeden Beenden-Pfad: Dateien zurueck.
+                // Sicherheitsnetz für jeden Beenden-Pfad: Dateien zurück.
                 self.restore_items_on_exit();
             } else {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -21819,11 +22737,12 @@ impl eframe::App for App {
         } else {
             self.apply_style(ctx);
             // Das native Fensterrahmen-Titelfeld liefert Minimieren,
-            // Maximieren und Schliessen. Ein eigener Titelfeld-Streifen mit
-            // zusaetzlichen Knoepfen waere doppelt und wird nicht gezeichnet.
+            // Maximieren und Schließen. Ein eigener Titelfeld-Streifen mit
+            // zusätzlichen Knöpfen wäre doppelt und wird nicht gezeichnet.
             self.sidebar(ctx);
             self.tab_bar(ctx);
             self.content(ctx);
+            self.status_toast(ctx);
         }
 
         self.poll_palette_ai();
@@ -21858,11 +22777,13 @@ impl eframe::App for App {
                     .map(|it| desk::DeskItem {
                         name: it.name.clone(),
                         path: it.path.clone(),
+                        folder: it.is_folder(),
+                        color: it.color,
                     })
                     .collect();
                 desk::sync_layer(&items, ppp);
                 // Echte Symbole sichtbar lassen: Die Farbtransparenz der
-                // Ebene laesst Mausklicks ausserhalb der Boxen durch, und
+                // Ebene lässt Mausklicks außerhalb der Boxen durch, und
                 // eingelesene Symbole werden physisch in die Box-Ablage
                 // verschoben (siehe import_desktop). So gibt es keine
                 // Doppelungen und der Papierkorb bleibt erhalten.
@@ -21884,11 +22805,27 @@ impl eframe::App for App {
         if self.shot_path.is_some() {
             ctx.request_repaint();
         } else {
-            // Auch bei verstecktem Einstellungsfenster regelmaessig laufen:
-            // so werden Box-Aktionen (Einklappen, Menue) und verschobene
-            // Symbole zeitnah uebernommen.
+            // Auch bei verstecktem Einstellungsfenster regelmäßig laufen:
+            // so werden Box-Aktionen (Einklappen, Menü) und verschobene
+            // Symbole zeitnah übernommen.
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }
+    }
+}
+
+#[cfg(test)]
+mod wallpaper_tests {
+    use super::*;
+
+    #[test]
+    fn current_wallpaper_preview_is_decodable() {
+        let path = current_wallpaper();
+        if path.is_empty() || !Path::new(&path).is_file() {
+            return;
+        }
+        let image = load_wallpaper_preview(&path).expect("Vorschau muss lesbar sein");
+        assert!(image.size[0] > 0 && image.size[1] > 0);
+        assert!(image.size[0] <= 720 && image.size[1] <= 450);
     }
 }
 
@@ -21946,7 +22883,7 @@ mod layer_tests {
         }
     }
 
-    /// Regression: Aendert sich nur der Titelmodus oder die
+    /// Regression: Ändert sich nur der Titelmodus oder die
     /// Doppelklick-Funktion, muss die Box trotzdem neu gezeichnet werden.
     #[test]
     fn all_visible_box_fields_trigger_repaint() {
@@ -22035,7 +22972,7 @@ mod drive_dup_tests {
     use super::*;
 
     fn temp_root(name: &str) -> PathBuf {
-        // Nicht unter AppData: Der Scanner schliesst System-/AppData-Pfade
+        // Nicht unter AppData: Der Scanner schließt System-/AppData-Pfade
         // immer aus, auch wenn die Cache-Option aus ist.
         let base = std::env::var_os("PUBLIC")
             .map(PathBuf::from)
@@ -22100,7 +23037,7 @@ mod drive_dup_tests {
         })));
 
         // Cache-Option aus: System-/AppData-Ordner und Systemdateien bleiben
-        // trotzdem draussen (harte Sicherung).
+        // trotzdem draußen (harte Sicherung).
         let report_cache_off = scan_drive_duplicates(
             vec![root.to_string_lossy().to_string()],
             1,
@@ -22143,7 +23080,7 @@ mod drive_dup_tests {
                     .iter()
                     .any(|f| f.name.eq_ignore_ascii_case("d.bin"))
             })
-            .expect("Binaerduplikat fehlt");
+            .expect("Binärduplikat fehlt");
         assert_eq!(binary_group.files.len(), 2);
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -22193,7 +23130,7 @@ mod drive_dup_tests {
         )));
         #[cfg(target_os = "windows")]
         {
-            // Systemordner werden unabhaengig von der Option ausgeblendet.
+            // Systemordner werden unabhängig von der Option ausgeblendet.
             assert!(drive_dup_skip_dir(Path::new(r"C:\Windows"), false, &[]));
             assert!(drive_dup_skip_dir(
                 Path::new(r"C:\Program Files"),
@@ -22260,7 +23197,7 @@ mod drive_dup_tests {
         assert_eq!(restore.restored, 1);
         assert!(copy.exists());
         assert_eq!(std::fs::read(&copy).unwrap(), b"identisch");
-        // Bereits vorhandene Originale werden nicht ueberschrieben.
+        // Bereits vorhandene Originale werden nicht überschrieben.
         let restore_again =
             drive_restore_from_backup(Path::new(&report.backup_dir), &AtomicBool::new(false))
                 .unwrap();
@@ -22329,6 +23266,33 @@ mod folder_tests {
             .is_err()
         );
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn folder_rename_updates_nested_paths_and_keeps_color() {
+        let mut ws = Workspace::empty();
+        let mut z = Zone::new(1, "Test", 0.0, 0.0, 300.0, 0);
+        z.items.push(Item {
+            name: "Alt".to_string(),
+            path: r"C:\Boxen\Alt".to_string(),
+            kind: ItemKind::Folder,
+            color: folder_palette_color(1),
+        });
+        z.items.push(Item {
+            name: "Datei.txt".to_string(),
+            path: r"C:\Boxen\Alt\Unter\Datei.txt".to_string(),
+            kind: ItemKind::File,
+            color: 0,
+        });
+        ws.zones.push(z);
+        retarget_item_paths(&mut ws, r"C:\Boxen\Alt", r"C:\Boxen\Neu", "Neu");
+        let items = &ws.zones[0].items;
+        assert_eq!(items[0].path, r"C:\Boxen\Neu");
+        assert_eq!(items[0].name, "Neu");
+        assert_eq!(items[0].kind, ItemKind::Folder);
+        assert_eq!(items[0].color, folder_palette_color(1));
+        assert_eq!(items[1].path, r"C:\Boxen\Neu\Unter\Datei.txt");
+        assert_eq!(items[1].name, "Datei.txt");
     }
 }
 
@@ -22433,18 +23397,21 @@ mod command_tests {
             name: "Steam.lnk".to_string(),
             path: "C:\\Users\\Test\\Desktop\\Steam.lnk".to_string(),
             kind: ItemKind::Shortcut,
+            color: 0,
         };
         assert_eq!(smart_group_for(&steam), "Spiele");
         let pdf = Item {
             name: "Rechnung.pdf".to_string(),
             path: "C:\\Users\\Test\\Desktop\\Rechnung.pdf".to_string(),
             kind: ItemKind::File,
+            color: 0,
         };
         assert_eq!(smart_group_for(&pdf), "Dokumente");
         let remote = Item {
             name: "Chrome Remote Desktop.lnk".to_string(),
             path: "C:\\Users\\Test\\Desktop\\Chrome Remote Desktop.lnk".to_string(),
             kind: ItemKind::Shortcut,
+            color: 0,
         };
         assert_eq!(smart_group_for(&remote), "System & Tools");
         let desk = vec![
@@ -22453,6 +23420,7 @@ mod command_tests {
                 name: "Chrome.lnk".to_string(),
                 path: "C:\\Users\\Test\\Desktop\\Chrome.lnk".to_string(),
                 kind: ItemKind::Shortcut,
+                color: 0,
             },
             remote.clone(),
             pdf.clone(),
@@ -22474,12 +23442,36 @@ mod command_tests {
     }
 
     #[test]
+    fn builtin_accepts_ascii_umlauts() {
+        let ws = ws_with_zones();
+        assert!(matches!(
+            parse_builtin_command("raeume auf", &ws, &[])
+                .unwrap()
+                .actions[0],
+            PaletteAction::OpenCleanup
+        ));
+        assert!(matches!(
+            parse_builtin_command("aufraeumen", &ws, &[])
+                .unwrap()
+                .actions[0],
+            PaletteAction::OpenCleanup
+        ));
+        let plan =
+            parse_builtin_command("sortiere Spiele nach zuletzt geaendert", &ws, &[]).unwrap();
+        match &plan.actions[0] {
+            PaletteAction::SortZone { key, .. } => assert_eq!(*key, 3),
+            _ => panic!("falsche Aktion"),
+        }
+    }
+
+    #[test]
     fn builtin_move_resolves_desktop_item() {
         let ws = ws_with_zones();
         let desk = vec![Item {
             name: "Blender.lnk".to_string(),
             path: "C:\\Users\\Test\\Desktop\\Blender.lnk".to_string(),
             kind: ItemKind::Shortcut,
+            color: 0,
         }];
         let plan =
             parse_builtin_command("verschiebe Blender.lnk nach Spiele", &ws, &desk).unwrap();

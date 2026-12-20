@@ -13,10 +13,10 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 
 // ---------------------------------------------------------------------------
-// Eintraege
+// Einträge
 // ---------------------------------------------------------------------------
 
-#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ItemKind {
     File,
     Folder,
@@ -24,13 +24,13 @@ pub enum ItemKind {
 }
 
 impl ItemKind {
-    /// Deutsche Bezeichnung; wird fuer Regeln der Art `RuleKind::Kind`
+    /// Deutsche Bezeichnung; wird für Regeln der Art `RuleKind::Kind`
     /// verglichen. Im Original nicht belegt (eigene Zutat des Neubaus).
     pub fn label(self) -> &'static str {
         match self {
             ItemKind::File => "Datei",
             ItemKind::Folder => "Ordner",
-            ItemKind::Shortcut => "Verkuerfung",
+            ItemKind::Shortcut => "Verknüpfung",
         }
     }
 }
@@ -40,6 +40,16 @@ pub struct Item {
     pub name: String,
     pub path: String,
     pub kind: ItemKind,
+    /// Eigene Farbe für das Ordnersymbol als `0x00RRGGBB`.
+    /// `0` bedeutet: System-Symbol des Explorers verwenden.
+    #[serde(default)]
+    pub color: u32,
+}
+
+impl Item {
+    pub fn is_folder(&self) -> bool {
+        matches!(self.kind, ItemKind::Folder)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -93,7 +103,7 @@ impl ViewStyle {
 
 /// VCL `TListArrangement`: `arAlignBottom`, `arAlignLeft`, `arAlignRight`,
 /// `arAlignTop`, `arDefault`, `arSnapToGrid` (MEM 0x00701b40). Gespeichert wird
-/// der Wert unter dem Schluessel `AutoArrangePro` (UTF-8, 0x00a879c7).
+/// der Wert unter dem Schlüssel `AutoArrangePro` (UTF-8, 0x00a879c7).
 ///
 /// Wie das Original die Reihenfolge legt, ist **nicht** belegt; die Abbildung
 /// hier (Spiegelung der Spalten bzw. Zeilen im Raster) ist unsere Auslegung.
@@ -156,10 +166,10 @@ impl Arrangement {
 // Zone = ein Datensatz der Symbolsammlung
 // ---------------------------------------------------------------------------
 
-/// Ein Eintrag der Sammlung. Feldreihenfolge und Groesse folgen dem
-/// RTTI-Datensatz, den `FN 0x00b065a0` (Einfuegen) mit 64 Byte Schrittweite
+/// Ein Eintrag der Sammlung. Feldreihenfolge und Größe folgen dem
+/// RTTI-Datensatz, den `FN 0x00b065a0` (Einfügen) mit 64 Byte Schrittweite
 /// (0x40) klont; die Offsets stammen aus der Feldtabelle `MEM 0x00af6a60`.
-/// Windows-DPAPI: verschluesselt das Passwort mit dem Benutzerkonto. In der
+/// Windows-DPAPI: verschlüsselt das Passwort mit dem Benutzerkonto. In der
 /// JSON-Datei steht dann `dpapi:<hex>` statt des Klartexts. Auf anderen
 /// Systemen bleibt der Klartext-Fallback.
 #[cfg(target_os = "windows")]
@@ -289,14 +299,14 @@ pub struct Zone {
     pub x: f32,
     pub y: f32,
     pub w: f32,
-    /// 0 = Hoehe automatisch aus den Symbolreihen; > 0 = frei gewaehlte Hoehe.
+    /// 0 = Höhe automatisch aus den Symbolreihen; > 0 = frei gewählte Höhe.
     #[serde(default)]
     pub h: f32,
     pub collapsed: bool,
     pub private: bool,
     pub password: String,
     /// Wenn gesetzt, zeigt die Box den Inhalt dieses Ordners und wird
-    /// regelmaessig aktualisiert (Folder Portal).
+    /// regelmäßig aktualisiert (Folder Portal).
     #[serde(default)]
     pub portal: String,
     /// Gleicher nicht-leerer Name = Boxen werden auf dem Desktop als
@@ -333,8 +343,8 @@ pub struct Zone {
 pub const PAD: f32 = 10.0;
 
 impl Zone {
-    /// Setzt das Passwort. Unter Windows wird es per DPAPI verschluesselt
-    /// abgelegt; nur wenn das fehlschlaegt, bleibt es Klartext.
+    /// Setzt das Passwort. Unter Windows wird es per DPAPI verschlüsselt
+    /// abgelegt; nur wenn das fehlschlägt, bleibt es Klartext.
     pub fn set_password(&mut self, password: &str) {
         if password.is_empty() {
             self.password.clear();
@@ -350,7 +360,7 @@ impl Zone {
         self.password = password.to_string();
     }
 
-    /// Prueft ein Passwort. `dpapi:`-Werte werden entschluesselt; alte
+    /// Prüft ein Passwort. `dpapi:`-Werte werden entschlüsselt; alte
     /// Klartextwerte bleiben lesbar.
     pub fn check_password(&self, password: &str) -> bool {
         if let Some(hex) = self.password.strip_prefix("dpapi:") {
@@ -383,7 +393,7 @@ impl Zone {
             portal: String::new(),
             tab_group: String::new(),
             // Gemessene Vorgabewerte: alle drei Zahlenfelder stehen im Original
-            // auf 0, wenn der Schluessel fehlt (ReadInteger ohne Vorgabe,
+            // auf 0, wenn der Schlüssel fehlt (ReadInteger ohne Vorgabe,
             // ReadFloat mit DAT_00b00100 = 0.0).
             bg: 0,
             frame,
@@ -395,15 +405,15 @@ impl Zone {
         }
     }
 
-    /// Zellgroesse im Raster, abhaengig von `TViewStyle`.
+    /// Zellgröße im Raster, abhängig von `TViewStyle`.
     pub fn cell(&self, s: &Settings) -> (f32, f32) {
         let base = if s.view.small() { s.icon * 0.6 } else { s.icon };
         if s.view.single_column() {
             let extra = if s.view == ViewStyle::List { 30.0 } else { 34.0 };
             return ((self.w - 2.0 * PAD).max(48.0), base + extra);
         }
-        // Unter dem Symbol muss die Beschriftung Platz haben. Die Hoehe
-        // richtet sich nach der eingestellten Schriftgroesse, damit auch
+        // Unter dem Symbol muss die Beschriftung Platz haben. Die Höhe
+        // richtet sich nach der eingestellten Schriftgröße, damit auch
         // drei Zeilen (lange Dateinamen) nicht abgeschnitten werden.
         let label_extra = if s.labels {
             (s.label_size * 3.9).max(36.0)
@@ -423,8 +433,8 @@ impl Zone {
     }
 
     /// Wirksame Symbolkante. `IconRatio` (Double, `+0x28`) wird als Anteil der
-    /// Zellbreite gelesen; 0.0 (geteilter Vorgabewert) heisst "nicht gesetzt"
-    /// und faellt auf `IconSize` zurueck. Die genaue Bedeutung des Anteils im
+    /// Zellbreite gelesen; 0.0 (geteilter Vorgabewert) heißt "nicht gesetzt"
+    /// und fällt auf `IconSize` zurück. Die genaue Bedeutung des Anteils im
     /// Original ist nicht bewiesen -- abgeleitet.
     pub fn icon_px(&self, s: &Settings, cell_w: f32) -> f32 {
         if self.icon_ratio > 0.0 {
@@ -445,7 +455,7 @@ impl Zone {
         }
     }
 
-    /// Rahmenstaerke: `FrameWidth` der INI, 0 = nicht gesetzt -> 1 px (2 px
+    /// Rahmenstärke: `FrameWidth` der INI, 0 = nicht gesetzt -> 1 px (2 px
     /// bei Auswahl).
     pub fn border(&self, selected: bool) -> f32 {
         let b = self.frame_width.clamp(0, 8) as f32;
@@ -462,7 +472,7 @@ impl Zone {
         }
     }
 
-    /// Fuellfarbe der Zone: `BackgroundColor`, 0 = nicht gesetzt -> neutral.
+    /// Füllfarbe der Zone: `BackgroundColor`, 0 = nicht gesetzt -> neutral.
     pub fn body_rgb(&self) -> (u8, u8, u8) {
         if self.bg != 0 {
             color_rgb(self.bg)
@@ -486,7 +496,7 @@ impl Zone {
 // Farbwerte -- FN 0x00afdf90
 // ---------------------------------------------------------------------------
 
-/// Die beiden Praefixe des Farbparsers als Zeichenketten, wie sie im Original
+/// Die beiden Präfixe des Farbparsers als Zeichenketten, wie sie im Original
 /// als Literale liegen: `"#"` bei `MEM 0x00afe020`, `"$"` bei `MEM 0x00afe030`,
 /// Terminator `0x00` bei `0x00afe034`. `FN 0x00afdf90` ersetzt `#` durch `$`
 /// und wandelt den Rest als Hexadezimalzahl; das Ergebnis ist 32 Bit breit,
@@ -530,19 +540,19 @@ pub fn parse_color_ex(text: &str, fallback: u32, dollar_is_bgr: bool) -> u32 {
 }
 
 /// 32-Bit-Wert zu RGB. Die Byte-Reihenfolge des Originals ist **nicht** belegt
-/// (Delphi schreibt ueblicherweise `$00BBGGRR`); hier wird bewusst
+/// (Delphi schreibt üblicherweise `$00BBGGRR`); hier wird bewusst
 /// `0x00RRGGBB` gelesen, damit `#RRGGBB` so aussieht wie geschrieben.
 pub fn color_rgb(c: u32) -> (u8, u8, u8) {
     (((c >> 16) & 0xFF) as u8, ((c >> 8) & 0xFF) as u8, (c & 0xFF) as u8)
 }
 
-/// Schreibweise fuer die INI: `$` und acht Hexadezimalstellen in der
+/// Schreibweise für die INI: `$` und acht Hexadezimalstellen in der
 /// Delphi-Reihenfolge `$00BBGGRR`.
 pub fn color_to_ini(c: u32) -> String {
     format!("${:08X}", swap_red_blue(c))
 }
 
-/// Farbfolge des Menuepunkts "Farbe wechseln". Die Werte sind unsere Palette,
+/// Farbfolge des Menüpunkts "Farbe wechseln". Die Werte sind unsere Palette,
 /// werden aber durch den echten Parser (`parse_color`) geschickt.
 pub const FRAME_PALETTE: [&str; 6] = [
     "#5C8CD6", "#66AD7E", "#CE9656", "#B06AB0", "#C86868", "#6EA0AA",
@@ -552,8 +562,25 @@ pub fn palette_color(i: usize) -> u32 {
     parse_color(FRAME_PALETTE[i % FRAME_PALETTE.len()], 0)
 }
 
+/// Farben für Ordnersymbole in Boxen. Name und Wert werden sowohl im
+/// nativen Kontextmenü als auch auf der Boxen-Seite verwendet.
+pub const FOLDER_PALETTE: [(&str, &str); 8] = [
+    ("Gold", "#D9A441"),
+    ("Blau", "#5C8CD6"),
+    ("Grün", "#66AD7E"),
+    ("Orange", "#CE7A3A"),
+    ("Rot", "#C86868"),
+    ("Violett", "#B06AB0"),
+    ("Türkis", "#4FA3A3"),
+    ("Grau", "#8A8F99"),
+];
+
+pub fn folder_palette_color(i: usize) -> u32 {
+    parse_color(FOLDER_PALETTE[i % FOLDER_PALETTE.len()].1, 0)
+}
+
 // ---------------------------------------------------------------------------
-// Einstellungen -- Schluessel aus config.ini, Abschnitt [General]
+// Einstellungen -- Schlüssel aus config.ini, Abschnitt [General]
 // ---------------------------------------------------------------------------
 
 fn yes() -> bool {
@@ -564,8 +591,8 @@ fn default_transparency() -> u8 {
     35
 }
 
-/// Wann eine Box ihren Titel zeigt. Im Original ueber die drei Karten
-/// "Immer / Beim Ueberfahren / Nie" waehlbar (Screenshot 205916).
+/// Wann eine Box ihren Titel zeigt. Im Original über die drei Karten
+/// "Immer / Beim Überfahren / Nie" wählbar (Screenshot 205916).
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum TitleMode {
     #[default]
@@ -580,7 +607,7 @@ impl TitleMode {
     pub fn label(self) -> &'static str {
         match self {
             TitleMode::Always => "Immer",
-            TitleMode::Hover => "Beim Ueberfahren mit der Maus",
+            TitleMode::Hover => "Beim Überfahren mit der Maus",
             TitleMode::Never => "Nie",
         }
     }
@@ -647,7 +674,7 @@ impl ClockDateFormat {
     }
 }
 
-/// Verhalten beim Wechsel der Bildschirmaufloesung (Screenshot 205949).
+/// Verhalten beim Wechsel der Bildschirmauflösung (Screenshot 205949).
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum ResolutionMode {
     #[default]
@@ -662,7 +689,7 @@ impl ResolutionMode {
     pub fn label(self) -> &'static str {
         match self {
             ResolutionMode::SavePerResolution => {
-                "Positionen je Bildschirmaufloesung merken"
+                "Positionen je Bildschirmauflösung merken"
             }
             ResolutionMode::ForgetLayout => "Mein Desktop-Layout nicht beibehalten",
         }
@@ -673,11 +700,11 @@ impl ResolutionMode {
 pub struct Settings {
     pub snap: bool,
     pub snap_step: f32,
-    /// `IconSize`: Kantenlaenge der Symbole in Pixeln.
+    /// `IconSize`: Kantenlänge der Symbole in Pixeln.
     pub icon: f32,
     /// `IconSizeShow`: Beschriftungen anzeigen.
     pub labels: bool,
-    /// Schriftgroesse der Symbol-Beschriftungen in logischen Punkten.
+    /// Schriftgröße der Symbol-Beschriftungen in logischen Punkten.
     #[serde(default = "default_label_size")]
     pub label_size: f32,
     /// Eigene Zutat des Neubaus, nicht im Original belegt.
@@ -750,7 +777,7 @@ pub struct Settings {
     pub widget_pomodoro: bool,
     #[serde(default)]
     pub notes_text: String,
-    /// Frei gewaehlte Widget-Positionen in logischen Pixeln (0,0 = automatisch).
+    /// Frei gewählte Widget-Positionen in logischen Pixeln (0,0 = automatisch).
     #[serde(default)]
     pub widget_pos: Vec<(f32, f32)>,
     #[serde(default)]
@@ -758,39 +785,37 @@ pub struct Settings {
     #[serde(default)]
     pub calendar_ics: String,
     #[serde(default)]
-    pub widget_dancer: bool,
-    #[serde(default)]
     pub clock_date_format: ClockDateFormat,
-    /// Aufraeum-Assistent: Dateien aelter als diese Zahl an Tagen melden.
+    /// Aufräum-Assistent: Dateien älter als diese Zahl an Tagen melden.
     #[serde(default = "default_cleanup_age")]
     pub cleanup_age_days: u32,
-    /// Aufraeum-Assistent: Dateien ab dieser Groesse (MB) melden.
+    /// Aufräum-Assistent: Dateien ab dieser Größe (MB) melden.
     #[serde(default = "default_cleanup_large")]
     pub cleanup_large_mb: u32,
-    /// Duplikatsuche ueber ganze Laufwerke: Mindestgroesse in MB (0 = alle).
+    /// Duplikatsuche über ganze Laufwerke: Mindestgröße in MB (0 = alle).
     #[serde(default = "default_drive_dup_min")]
     pub drive_dup_min_mb: u32,
-    /// Cache- und Build-Ordner bei der Laufwerkssuche zusaetzlich ueberspringen.
+    /// Cache- und Build-Ordner bei der Laufwerkssuche zusätzlich überspringen.
     /// System-, Programm- und AppData-Ordner sowie Systemdateien sind immer
-    /// ausgeschlossen (unabhaengig von dieser Option).
+    /// ausgeschlossen (unabhängig von dieser Option).
     #[serde(default = "yes")]
     pub drive_dup_skip_system: bool,
-    /// Zielordner fuer gesammelte Duplikate (leer = Standard unter Dokumente).
+    /// Zielordner für gesammelte Duplikate (leer = Standard unter Dokumente).
     #[serde(default)]
     pub drive_dup_target: String,
-    /// Ausgewaehlte Laufwerkswurzeln, mit ';' getrennt. Leer = alle festen.
+    /// Ausgewählte Laufwerkswurzeln, mit ';' getrennt. Leer = alle festen.
     #[serde(default)]
     pub drive_dup_roots: String,
     /// Sicherungsordner der letzten Duplikat-Aktion (leer = keine).
     #[serde(default)]
     pub drive_dup_last_backup: String,
-    /// Beim Start hoechstens einmal taeglich nach GitHub-Updates suchen.
+    /// Beim Start höchstens einmal täglich nach GitHub-Updates suchen.
     #[serde(default = "yes")]
     pub update_check: bool,
-    /// Zeitpunkt der letzten Update-Pruefung (Unix-Sekunden).
+    /// Zeitpunkt der letzten Update-Prüfung (Unix-Sekunden).
     #[serde(default)]
     pub update_last_check: u64,
-    /// Optionaler lokaler KI-Assistent (Ollama). Standardmaessig aus.
+    /// Optionaler lokaler KI-Assistent (Ollama). Standardmäßig aus.
     #[serde(default)]
     pub ai_enabled: bool,
     #[serde(default = "default_ai_endpoint")]
@@ -831,7 +856,7 @@ fn default_ai_endpoint() -> String {
 }
 
 fn default_ai_model() -> String {
-    // Sparmodus: laeuft auch auf sehr langsamen PCs (ca. 1,2 GB Download).
+    // Sparmodus: läuft auch auf sehr langsamen PCs (ca. 1,2 GB Download).
     "qwen3.5:0.8b".to_string()
 }
 
@@ -892,7 +917,6 @@ impl Default for Settings {
             widget_pos: Vec::new(),
             widget_calendar: false,
             calendar_ics: String::new(),
-            widget_dancer: false,
             clock_date_format: ClockDateFormat::Dmy,
             cleanup_age_days: default_cleanup_age(),
             cleanup_large_mb: default_cleanup_large(),
@@ -920,21 +944,21 @@ impl Default for Settings {
 // ---------------------------------------------------------------------------
 //
 // Im Original ist nur die Anordnung belegt (`AutoArrangePro`, ein
-// `TListArrangement`). Ein Regelwerk, das Eintraege nach Mustern in Zonen
+// `TListArrangement`). Ein Regelwerk, das Einträge nach Mustern in Zonen
 // einsortiert, ist aus der statischen Analyse NICHT bewiesen; es setzt die
 // Beschreibung des Herstellers ("grouping icons, files, folders, and
 // shortcuts based on your rules") um. Aufbau, Auswertung und Ablage in
-// `zonen.json` sind daher frei gewaehlt und dokumentiert.
+// `zonen.json` sind daher frei gewählt und dokumentiert.
 
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RuleKind {
     /// Endung des Dateinamens, z. B. `pdf`.
     Extension,
-    /// Teil des Namens, ohne Ruecksicht auf Gross-/Kleinschreibung.
+    /// Teil des Namens, ohne Rücksicht auf Groß-/Kleinschreibung.
     Name,
-    /// Teil des uebergeordneten Ordners.
+    /// Teil des übergeordneten Ordners.
     Folder,
-    /// Art des Eintrags (`Datei`, `Ordner`, `Verkuerfung`).
+    /// Art des Eintrags (`Datei`, `Ordner`, `Verknüpfung`).
     Kind,
 }
 
@@ -949,14 +973,14 @@ impl RuleKind {
     pub fn label(self) -> &'static str {
         match self {
             RuleKind::Extension => "Endung",
-            RuleKind::Name => "Name enthaelt",
-            RuleKind::Folder => "Ordner enthaelt",
+            RuleKind::Name => "Name enthält",
+            RuleKind::Folder => "Ordner enthält",
             RuleKind::Kind => "Art",
         }
     }
 }
 
-/// Eine Regel: alles, was `pattern` erfuellt, wandert in die Zone `target`.
+/// Eine Regel: alles, was `pattern` erfüllt, wandert in die Zone `target`.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Rule {
     pub kind: RuleKind,
@@ -973,8 +997,8 @@ impl Rule {
         }
     }
 
-    /// Leere Muster treffen nichts -- sonst wuerde eine halb getippte Regel
-    /// beim naechsten Lauf alles einsammeln.
+    /// Leere Muster treffen nichts -- sonst würde eine halb getippte Regel
+    /// beim nächsten Lauf alles einsammeln.
     pub fn matches(&self, it: &Item) -> bool {
         let pat = self.pattern.trim();
         if pat.is_empty() {
@@ -994,13 +1018,19 @@ impl Rule {
                     .unwrap_or("");
                 parent.to_lowercase().contains(&pat.to_lowercase())
             }
-            RuleKind::Kind => it.kind.label().eq_ignore_ascii_case(pat),
+            RuleKind::Kind => {
+                let label = it.kind.label();
+                label.eq_ignore_ascii_case(pat)
+                    || (matches!(it.kind, ItemKind::Shortcut)
+                        && (pat.eq_ignore_ascii_case("Verkuerfung")
+                            || pat.eq_ignore_ascii_case("Verknuepfung")))
+            }
         }
     }
 }
 
-/// Ein Schnappschuss ist eine vollstaendige Kopie des Arbeitsblatts. Die
-/// Daten liegen als JSON im Eintrag selbst; das haelt die Sicherung an einer
+/// Ein Schnappschuss ist eine vollständige Kopie des Arbeitsblatts. Die
+/// Daten liegen als JSON im Eintrag selbst; das hält die Sicherung an einer
 /// Stelle und braucht keinen zweiten Dateityp.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Snapshot {
@@ -1033,10 +1063,10 @@ pub struct Workspace {
     pub settings: Settings,
     pub zones: Vec<Zone>,
     pub next_id: u64,
-    /// Eigene Zutat des Neubaus; aeltere Dateien bleiben lesbar.
+    /// Eigene Zutat des Neubaus; ältere Dateien bleiben lesbar.
     #[serde(default)]
     pub rules: Vec<Rule>,
-    /// Eigene Zutat des Neubaus; aeltere Dateien bleiben lesbar.
+    /// Eigene Zutat des Neubaus; ältere Dateien bleiben lesbar.
     #[serde(default)]
     pub snapshots: Vec<Snapshot>,
     /// Pfade, die bereits automatisch aufgenommen wurden. Verhindert, dass
@@ -1048,7 +1078,7 @@ pub struct Workspace {
     pub zone_layouts: HashMap<String, Vec<ZoneLayout>>,
 }
 
-/// Lokales Datum im Format `TT.MM.JJJJ HH:MM`. Unter Windows ueber
+/// Lokales Datum im Format `TT.MM.JJJJ HH:MM`. Unter Windows über
 /// `GetLocalTime`; auf anderen Systemen als Unix-Sekunden-Fallback.
 pub fn now_label() -> String {
     #[cfg(target_os = "windows")]
@@ -1130,7 +1160,7 @@ impl Workspace {
             item(r"C:\Users\Public\Privat\Tagebuch.txt"),
             item(r"C:\Users\Public\Privat\Scans"),
         ];
-        // Eine Zone mit ausdruecklichen Farben und Rundung, damit der
+        // Eine Zone mit ausdrücklichen Farben und Rundung, damit der
         // gemessene Parser und die Felder sichtbar werden.
         let mut z4 = Zone::new(4, "System", 380.0, 260.0, 300.0, palette_color(4));
         z4.bg = parse_color("#2A3038", 0);
@@ -1154,8 +1184,8 @@ impl Workspace {
         }
     }
 
-    /// Legt eine Sicherung an. Die Sicherung enthaelt keine weiteren
-    /// Sicherungen, damit sie nicht rekursiv waechst.
+    /// Legt eine Sicherung an. Die Sicherung enthält keine weiteren
+    /// Sicherungen, damit sie nicht rekursiv wächst.
     pub fn create_snapshot(&mut self, name: &str, kind: &str) -> bool {
         let mut copy = self.clone();
         copy.snapshots.clear();
@@ -1178,7 +1208,7 @@ impl Workspace {
     }
 
     /// Stellt eine Sicherung wieder her; die Sicherungsliste selbst bleibt
-    /// erhalten, damit man mehrere Staende vergleichen kann.
+    /// erhalten, damit man mehrere Stände vergleichen kann.
     pub fn restore_snapshot(&mut self, index: usize) -> bool {
         let data = match self.snapshots.get(index) {
             Some(s) => s.data.clone(),
@@ -1201,6 +1231,7 @@ pub fn item(path: &str) -> Item {
         name,
         path: path.to_string(),
         kind: ItemKind::File,
+        color: 0,
     }
 }
 
@@ -1225,6 +1256,7 @@ pub fn item_from_path(p: &std::path::Path) -> Item {
         name,
         path: p.to_string_lossy().to_string(),
         kind,
+        color: 0,
     }
 }
 
@@ -1242,14 +1274,14 @@ pub fn base_dir() -> PathBuf {
 }
 
 /// Beschreibbares Benutzerverzeichnis. `%APPDATA%\EasyDesk` entspricht dem,
-/// was unter Windows fuer Anwendungsdaten vorgesehen ist; ohne `APPDATA`
-/// bleibt der Programmordner als Notloesung.
+/// was unter Windows für Anwendungsdaten vorgesehen ist; ohne `APPDATA`
+/// bleibt der Programmordner als Notlösung.
 pub fn app_dir() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(resolve_app_dir).clone()
 }
 
-/// Frueherer Datenordner. Wird nur fuer die einmalige Migration gelesen.
+/// Früherer Datenordner. Wird nur für die einmalige Migration gelesen.
 pub fn old_app_dir() -> Option<PathBuf> {
     std::env::var_os("APPDATA")
         .filter(|v| !v.is_empty())
@@ -1263,8 +1295,8 @@ fn resolve_app_dir() -> PathBuf {
     let root = PathBuf::from(appdata);
     let new = root.join("EasyDesk");
     let old = root.join("iEasyDesk");
-    // Einmalige, verlustfreie Migration. Schlaegt sie fehl (z. B. weil noch
-    // eine alte Instanz Dateien haelt), bleibt der alte Ordner aktiv.
+    // Einmalige, verlustfreie Migration. Schlägt sie fehl (z. B. weil noch
+    // eine alte Instanz Dateien hält), bleibt der alte Ordner aktiv.
     if !new.exists() && old.exists() && std::fs::rename(&old, &new).is_ok() {
         return new;
     }
@@ -1275,7 +1307,7 @@ fn resolve_app_dir() -> PathBuf {
     }
 }
 
-/// Ersetzt den alten AppData-Praefix in gespeicherten Box-Pfaden, nachdem der
+/// Ersetzt den alten AppData-Präfix in gespeicherten Box-Pfaden, nachdem der
 /// Datenordner umbenannt wurde. Nur umschreiben, wenn die Datei am neuen Ort
 /// liegt oder am alten Ort fehlt.
 fn redirect_old_path(path: &str, old_prefix: &str, new_prefix: &str) -> String {
@@ -1296,7 +1328,7 @@ fn redirect_old_path(path: &str, old_prefix: &str, new_prefix: &str) -> String {
 }
 
 /// Korrigiert die in `zonen.json` gespeicherten Pfade nach der Umbenennung
-/// des Datenordners. Die Box-Zuordnung selbst bleibt unveraendert.
+/// des Datenordners. Die Box-Zuordnung selbst bleibt unverändert.
 pub fn migrate_workspace_paths(ws: &mut Workspace) {
     let Some(old) = old_app_dir() else {
         return;
@@ -1312,7 +1344,7 @@ pub fn migrate_workspace_paths(ws: &mut Workspace) {
             it.path = redirect_old_path(&it.path, &old_prefix, &new_prefix);
         }
     }
-    // Schnappschuesse enthalten den kompletten Workspace als JSON-Text.
+    // Schnappschüsse enthalten den kompletten Workspace als JSON-Text.
     // Dort sind Backslashes doppelt escaped; beide Formen ersetzen.
     let old_json = old_prefix.replace('\\', "\\\\");
     let new_json = new_prefix.replace('\\', "\\\\");
@@ -1347,12 +1379,12 @@ pub fn legacy_config_path() -> PathBuf {
 }
 
 /// Abschnitt der Zonen. Gemessen: Zeichenkette `DesktopIcon_` bei
-/// `MEM 0x00b004cc`, in `FN 0x00aff170` fuenfmal je Zone mit dem Namen
+/// `MEM 0x00b004cc`, in `FN 0x00aff170` fünfmal je Zone mit dem Namen
 /// zusammengesetzt.
 pub const ZONE_PREFIX: &str = "DesktopIcon_";
 
-/// Abschnitt der allgemeinen Schluessel. **Erfunden** -- im Original nicht
-/// beobachtet; die Schluesselnamen darin sind es aber wohl.
+/// Abschnitt der allgemeinen Schlüssel. **Erfunden** -- im Original nicht
+/// beobachtet; die Schlüsselnamen darin sind es aber wohl.
 pub const GENERAL_SECTION: &str = "General";
 
 pub type IniSections = Vec<(String, Vec<(String, String)>)>;
@@ -1386,9 +1418,9 @@ fn ini_bool(v: &str) -> bool {
     ini_int(&t).map(|n| n != 0).unwrap_or(false)
 }
 
-/// Kleiner INI-Leser: `[Abschnitt]`, `Schluessel=Wert`, `;` und `#` am
+/// Kleiner INI-Leser: `[Abschnitt]`, `Schlüssel=Wert`, `;` und `#` am
 /// Zeilenanfang sind Kommentar. Reihenfolge bleibt erhalten, doppelte
-/// Abschnitte werden zusammengefuehrt.
+/// Abschnitte werden zusammengeführt.
 pub fn parse_ini(text: &str) -> IniSections {
     let mut out: IniSections = Vec::new();
     let mut current: Option<usize> = None;
@@ -1423,8 +1455,8 @@ pub fn parse_ini(text: &str) -> IniSections {
     out
 }
 
-/// Zonenname als INI-Abschnitt: `]`, Zeilenumbrueche und Leerraum am Rand
-/// werden ersetzt, weil sie den Abschnitt unlesbar machen wuerden.
+/// Zonenname als INI-Abschnitt: `]`, Zeilenumbrüche und Leerraum am Rand
+/// werden ersetzt, weil sie den Abschnitt unlesbar machen würden.
 pub fn section_for(title: &str) -> String {
     let mut name: String = title
         .chars()
@@ -1553,8 +1585,8 @@ pub fn load_config(ws: &mut Workspace) {
     }
 }
 
-/// Ordnet die Eintraege nach den Regeln neu und gibt zurueck, wie viele
-/// Eintraege die Zone gewechselt haben. Reine Rechnung: kein Zugriff auf
+/// Ordnet die Einträge nach den Regeln neu und gibt zurück, wie viele
+/// Einträge die Zone gewechselt haben. Reine Rechnung: kein Zugriff auf
 /// die Platte, kein Speichern -- das macht der Aufrufer, damit der Status
 /// nur einmal gesetzt wird.
 #[cfg(test)]
@@ -1576,6 +1608,20 @@ mod tests {
         let c = parse_color("#5C8CD6", 0);
         let ini = color_to_ini(c);
         assert_eq!(parse_color_ex(&ini, 0, true), c);
+    }
+
+    #[test]
+    fn item_color_defaults_and_roundtrips() {
+        // Alte zonen.json ohne "color" muss weiter laden.
+        let old = r#"{"name":"Archiv","path":"C:\\Boxen\\Archiv","kind":"Folder"}"#;
+        let it: Item = serde_json::from_str(old).unwrap();
+        assert_eq!(it.color, 0);
+        assert!(it.is_folder());
+        let mut colored = it.clone();
+        colored.color = folder_palette_color(2);
+        let text = serde_json::to_string(&colored).unwrap();
+        let back: Item = serde_json::from_str(&text).unwrap();
+        assert_eq!(back.color, colored.color);
     }
 
     #[test]
@@ -1623,7 +1669,7 @@ pub fn apply_rules(ws: &mut Workspace) -> usize {
     if ws.rules.is_empty() {
         return 0;
     }
-    // Erst sammeln, dann umbauen: die Regeln sollen waehrend des Umbaus
+    // Erst sammeln, dann umbauen: die Regeln sollen während des Umbaus
     // nicht mehr gebraucht werden, und der Borrow endet vor dem Verschieben.
     let mut plan: Vec<(usize, Item, String)> = Vec::new();
     for (zi, z) in ws.zones.iter().enumerate() {
